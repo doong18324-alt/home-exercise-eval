@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:8px;padding:4px 8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hidden{display:none}
-</style></head><body><div class="wrap"><h1>방문맞춤운동 평가</h1><div class="sub">가상 대상자 예시값이 채워진 시연판입니다. 입력값은 저장되지 않으며 영상도 저장하지 않습니다.</div>
+</style></head><body><div class="wrap"><h1>방문맞춤운동 평가</h1><div class="sub">예시값이 채워진 상태로 열립니다. 마지막 화면의 「구글 시트에 저장」을 누를 때만 연결된 시트에 기록되며, 영상은 저장하지 않습니다.</div>
 <h2 class="sr-only">방문맞춤운동 평가 웹앱 목업 2판: 예시값이 채워진 사전평가, 회기 모니터링, 사후평가 흐름</h2>
 <style>
 .md{font-size:14px;padding:6px 12px}.md.on{border-color:var(--border-accent);color:var(--text-accent);background:var(--bg-accent)}
@@ -309,7 +309,7 @@ let lastKey='';
 function render(){stopMedia();const L=list();if(i>=L.length)i=L.length-1;const q=L[i],a=A[mode];if(mode+q.id!==lastKey){lastKey=mode+q.id;tStart=performance.now()}
 document.getElementById('bar').style.width=((i+1)/L.length*100)+'%';document.getElementById('err').textContent='';
 let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span><span class="tag">${q.sec}</span>${ICF[q.id]?`<span class="tag">ICF ${ICF[q.id]}</span>`:''}</span><span style="font-size:12px;color:var(--text-muted)">${i+1} / ${L.length}</span></div><div style="font-size:17px;font-weight:500;margin:8px 0 2px">${q.title}</div>`;
-h+=(V[q.t]||(()=>''))(q,a);document.getElementById('q').innerHTML=h;(B[q.t]||(()=>{}))(q,a);
+h+=(V[q.t]||(()=>''))(q,a);document.getElementById('q').innerHTML=h;(B[q.t]||(()=>{}))(q,a);if(i===L.length-1)saveBox();
 document.getElementById('pv').style.visibility=i?'visible':'hidden';document.getElementById('nx').style.visibility=i<L.length-1?'visible':'hidden'}
 const V={
 fall:(q,a)=>{a.fall=a.fall||{f:[]};return sayB(mode==='post'?'"서비스 받으시는 동안 넘어지신 적이 몇 번 있으세요?"':'"지난 1년 동안 넘어지신 적이 몇 번 있으세요?"')+`<div class="kv"><div>낙상 횟수</div>${selP(a,'fall.n',[[0,'없음'],[1,'1회'],[2,'2회'],[3,'3회 이상']])}</div>`+
@@ -538,6 +538,21 @@ h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,
 h+=vidBlock(s1,guard);
 if(mism)h+=`<div class="say">체감은 좋아졌으나 K-MBI 유지 판정: 재가 노인 K-MBI 기준 산출용 사례로 자동 표시</div>`;
 if((p.struct||[]).some(s=>s!=='없음'))h+=`<div class="how">신체구조 체크: ${p.struct.join(', ')} (운동 처방 시 고려)</div>`;return h}
+
+const SHEET_URL='';
+const shUrl=()=>{try{return SHEET_URL||localStorage.getItem('sheetUrl')||''}catch(e){return SHEET_URL}};
+const flat=(o,p='',r={})=>{for(const[k,v]of Object.entries(o||{})){if(k[0]==='_')continue;const n=p?p+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,n,r);else if(Array.isArray(v)&&v.some(x=>x&&typeof x==='object'))flat(Object.fromEntries(v.map((x,j)=>[j,x])),n,r);else r[n]=Array.isArray(v)?v.join(', '):v}return r};
+const buildPayload=()=>{const a=clone(A[mode]);const out={mode,ts:new Date().toISOString(),times:JSON.stringify(a._t||{})};
+if(mode==='pre'){const r=a.reg=a.reg||{};out.ident={'등록번호':r.id,'이름':r.nm,'생년월일':r.birth,'연락처':r.tel};delete r.nm;delete r.birth;delete r.tel;out.id=r.id;out.stage=a.stage||stg(+a.fac,a.sit)}
+else{out.id=a.who;if(mode==='post'){out.stage=stg(+a.fac,a.sit);const p=A.pre;out.result={'등록번호':a.who,'사전 단계':p.stage||stg(+p.fac,p.sit),'사후 단계':out.stage,'전반적 변화(grc)':a.grc}}}
+out.row=flat(a);return out};
+function saveBox(){const el=document.getElementById('q');const d=document.createElement('div');d.style.cssText='margin-top:14px;padding:12px;border:1px solid var(--border,#ddd);border-radius:var(--radius,12px)';
+const u=shUrl();d.innerHTML=`<div style="font-weight:600;margin-bottom:6px">구글 시트에 저장</div>`+(SHEET_URL?'':`<div class="how" style="margin-bottom:6px">시트 웹앱 주소(https://script.google.com/macros/s/…/exec)를 한 번 넣으면 이 기기에 기억됩니다.</div><input id="shu" style="width:100%;box-sizing:border-box;margin-bottom:6px" placeholder="웹앱 주소 붙여넣기" value="${u}">`)+`<button class="md" id="shb">${mode==='pre'?'사전평가':mode==='ses'?'회기기록':'사후평가'} 저장</button> <span id="shs" class="how"></span>`;
+el.appendChild(d);
+document.getElementById('shb').onclick=()=>{const st=document.getElementById('shs');let url=SHEET_URL;if(!url){url=(document.getElementById('shu').value||'').trim();try{localStorage.setItem('sheetUrl',url)}catch(e){}}
+if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){st.textContent='웹앱 주소 형식이 아닙니다.';return}
+logT();const p=buildPayload();if(!p.id){st.textContent='등록번호(대상자)가 없습니다.';return}
+st.textContent='저장 중…';fetch(url,{method:'POST',body:JSON.stringify(p)}).then(r=>r.json()).then(j=>{st.textContent=j.ok?`저장됨: ${j.saved.join(', ')}`:'실패: '+(j.error||'')}).catch(e=>{st.textContent='전송 실패: '+e.message})}}
 const logT=()=>{const q=list()[i],a=A[mode];if(!q)return;a._t=a._t||{};a._t[q.id]=Math.round(((a._t[q.id]||0)+(performance.now()-tStart)/1000)*10)/10};
 document.getElementById('nx').onclick=()=>{const q=list()[i];logT();if(!valid(q)){document.getElementById('err').textContent='응답을 입력해야 다음으로 넘어갑니다.';return}i++;render()};
 document.getElementById('pv').onclick=()=>{logT();i--;render()};
