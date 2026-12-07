@@ -11,7 +11,7 @@ const SESSION_SEC = 6 * 60 * 60;
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = sheet_(ss, '계정');
-  if (sh.getLastRow() > 1) { Logger.log('계정 탭이 이미 있습니다.'); return; }
+  sh.clear();
   sh.getRange(1, 1, 1, ACC_HEAD.length).setValues([ACC_HEAD]);
   sh.setFrozenRows(1);
   const rows = [
