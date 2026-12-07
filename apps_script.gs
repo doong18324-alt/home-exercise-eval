@@ -7,7 +7,7 @@ const LOGIN_ROLES = ['총괄관리자', '발주기관', '연구원', '기관관�
 const ACC_HEAD = ['아이디', '이름', '역할', '소속', '초기비밀번호', '비밀번호해시', '솔트', '상태', '최근로그인'];
 const SESSION_SEC = 6 * 60 * 60;
 
-// 처음 한 번 편집기에서 실행: 「계정」 탭을 만들고 계정마다 임시 비밀번호를 발급합니다.
+// 처음 한 번 편집기에서 실행: 「계정」 탭을 만들고 계정 5개를 비밀번호 1234로 만듭니다.
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = sheet_(ss, '계정');
@@ -15,14 +15,14 @@ function setup() {
   sh.getRange(1, 1, 1, ACC_HEAD.length).setValues([ACC_HEAD]);
   sh.setFrozenRows(1);
   const rows = [
-    ['admin01', '김현중', '총괄관리자', '연구책임'],
-    ['gsso01', '사회서비스원 담당', '발주기관', '광주사회서비스원'],
-    ['res01', '연구원 1', '연구원', 'NMS Lab'],
-    ['gs01-mgr', 'A복지관 팀장', '기관관리자', 'GS01'],
-    ['bk01-mgr', 'B센터 팀장', '기관관리자', 'BK01']
-  ].map(r => r.concat([tempPw_(), '', '', '사용', '']));
+    ['admin', '김현중', '총괄관리자', '연구책임'],
+    ['gsso', '사회서비스원 담당', '발주기관', '광주사회서비스원'],
+    ['res', '연구원 1', '연구원', 'NMS Lab'],
+    ['gs01', 'A복지관 팀장', '기관관리자', 'GS01'],
+    ['bk01', 'B센터 팀장', '기관관리자', 'BK01']
+  ].map(r => { const salt = 's-' + r[0]; return r.concat(['', hash_(salt, '1234'), salt, '사용', '']); });
   sh.getRange(2, 1, rows.length, ACC_HEAD.length).setValues(rows);
-  Logger.log('계정 ' + rows.length + '개를 만들었습니다. 「초기비밀번호」 칸의 값을 각 담당자에게 따로 전달하세요.');
+  Logger.log('계정 ' + rows.length + '개를 만들었습니다. 비밀번호는 모두 1234입니다.');
 }
 
 function doGet() {
@@ -100,7 +100,7 @@ function changePw_(d) {
   const s = session_(d.token);
   if (!s) return { ok: false, error: '로그인이 만료되었습니다.' };
   const pw = String(d.pw || '');
-  if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return { ok: false, error: '비밀번호는 영문과 숫자를 섞어 8자 이상으로 정하세요.' };
+  if (pw.length < 4) return { ok: false, error: '비밀번호는 4자 이상으로 정하세요.' };
   const acc = findAcc_(s.id);
   const salt = Utilities.getUuid();
   setAcc_(acc, { '초기비밀번호': '', '솔트': salt, '비밀번호해시': hash_(salt, pw) });

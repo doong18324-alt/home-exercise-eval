@@ -115,11 +115,11 @@ const ORGS=[
  {c:'NG01',n:'남구 E센터',users:13,staff:2,proc:76,imp:38,adjImp:44,miss:6}
 ];
 const ACCTS=[
- {id:'admin01',nm:'김현중',role:'총괄관리자',org:'연구책임',scope:'전체',st:'사용'},
- {id:'gsso01',nm:'사회서비스원 담당',role:'발주기관',org:'광주사회서비스원',scope:'전체 집계',st:'사용'},
- {id:'res01',nm:'연구원 1',role:'연구원',org:'NMS Lab',scope:'가명 원자료',st:'사용'},
- {id:'gs01-mgr',nm:'A복지관 팀장',role:'기관관리자',org:'GS01',scope:'GS01',st:'사용'},
- {id:'bk01-mgr',nm:'B센터 팀장',role:'기관관리자',org:'BK01',scope:'BK01',st:'사용'},
+ {id:'admin',nm:'김현중',role:'총괄관리자',org:'연구책임',scope:'전체',st:'사용'},
+ {id:'gsso',nm:'사회서비스원 담당',role:'발주기관',org:'광주사회서비스원',scope:'전체 집계',st:'사용'},
+ {id:'res',nm:'연구원 1',role:'연구원',org:'NMS Lab',scope:'가명 원자료',st:'사용'},
+ {id:'gs01',nm:'A복지관 팀장',role:'기관관리자',org:'GS01',scope:'GS01',st:'사용'},
+ {id:'bk01',nm:'B센터 팀장',role:'기관관리자',org:'BK01',scope:'BK01',st:'사용'},
  {id:'gs01-p03',nm:'제공인력 3',role:'제공인력',org:'GS01',scope:'배정 6명',st:'사용'},
  {id:'gs01-p04',nm:'제공인력 4',role:'제공인력',org:'GS01',scope:'배정 5명',st:'승인 대기'},
  {id:'GS01-2611-003',nm:'이용자',role:'이용자·보호자',org:'GS01',scope:'본인 1명',st:'사용(열람코드)'}
@@ -210,7 +210,7 @@ function arch(){
  s+=box(580,240,300,34,'계정 · 권한 · 접근기록','','#fbe9e7','#c0392b');
  s+=`<text x="730" y="292" font-size="11" text-anchor="middle" fill="#c0392b">식별정보는 별도 파일로 분리, 등록번호로만 연결</text>`;
  // 관리자
- s+=box(300,140,200,70,'총괄관리자 (admin01)','계정 발급 · 권한 변경 · 기준값','#1d2330','#1d2330','#fff');
+ s+=box(300,140,200,70,'총괄관리자 (admin)','계정 발급 · 권한 변경 · 기준값','#1d2330','#1d2330','#fff');
  s+=ar(400,140,400,95);s+=`<line x1="500" y1="175" x2="578" y2="257" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a)"/>`;
  // 출력
  s+=`<text x="20" y="312" font-size="13" font-weight="700" fill="#2f5bd3">출력: 아이디마다 볼 수 있는 범위가 다름</text><line x1="730" y1="300" x2="730" y2="328" stroke="#9aa3af" stroke-width="1.3"/><line x1="102" y1="328" x2="806" y2="328" stroke="#9aa3af" stroke-width="1.3"/>`;
@@ -226,7 +226,7 @@ function arch(){
  <tr><th>항목</th><th>방식</th></tr>
  <tr><td>계정 발급</td><td>총괄관리자만 생성. 기관관리자는 소속 제공인력 추가를 <b>요청</b>만 하고, 총괄관리자가 승인</td></tr>
  <tr><td>권한 범위</td><td>역할 + 소속 기관 + 배정 이용자로 자동 제한. 서버가 매 요청마다 검사</td></tr>
- <tr><td>개인 식별</td><td>식별정보 저장소의 관리 권한은 광주사회서비스원(gsso01)에 있으며, 총괄관리자와 연구원 계정은 식별정보를 볼 수 없음(IRB 계획서와 일치). 제공인력이 이름으로 등록하면 등록번호가 자동 발급됨. 이름·생년월일·연락처는 「식별정보」 파일에만, 평가 기록은 등록번호로만 저장. 연구원·발주기관은 식별정보를 볼 수 없음</td></tr>
+ <tr><td>개인 식별</td><td>식별정보 저장소의 관리 권한은 광주사회서비스원(gsso)에 있으며, 총괄관리자와 연구원 계정은 식별정보를 볼 수 없음(IRB 계획서와 일치). 제공인력이 이름으로 등록하면 등록번호가 자동 발급됨. 이름·생년월일·연락처는 「식별정보」 파일에만, 평가 기록은 등록번호로만 저장. 연구원·발주기관은 식별정보를 볼 수 없음</td></tr>
  <tr><td>원자료 반출</td><td>총괄관리자와 연구원만 가능. 반출 시 기록이 자동으로 남음</td></tr>
  <tr><td>기준값·문항 변경</td><td>총괄관리자만. 변경 시 버전 번호를 붙여 이전 자료와 구분</td></tr>
  <tr><td>접근 기록</td><td>누가, 언제, 어떤 화면·자료를 봤는지 전부 기록. 총괄관리자만 열람</td></tr>
@@ -260,9 +260,9 @@ function perm(){
 }
 
 /* ---------- ③ 아이디별 화면 ---------- */
-let cur='admin01',adminTab='grp',selU=0;
+let cur='admin',adminTab='grp',selU=0;
 function view(){
- const opts=ACCTS.filter(a=>a.id!=='bk01-mgr'&&a.id!=='gs01-p04').map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${a.id} · ${a.role}</option>`).join('');
+ const opts=ACCTS.filter(a=>a.id!=='bk01'&&a.id!=='gs01-p04').map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${a.id} · ${a.role}</option>`).join('');
  return `<div class="idbar"><b>로그인 아이디</b><select id="idsel">${opts}</select></div><div id="scr">${screen()}</div>`;
 }
 function screen(){
@@ -287,7 +287,7 @@ function admin(){
  <p class="note">gs01-p04는 A복지관 팀장이 요청한 계정입니다. 승인해야 사용할 수 있습니다.</p></div>`;
  if(adminTab=='grp')b=`<div class="card"><h2>그룹별 통합기능점수 비교</h2>${groupRadar()}</div>`;
  if(adminTab=='role')b=`<div class="card"><h2>권한 설정</h2><p class="note">역할별 기본 권한을 켜고 끕니다. 바꾸면 해당 역할 전체 계정에 바로 반영됩니다.</p>${perm().split('<div class="card"><h2>예시 계정')[0].replace('<div class="card"><h2>역할별 권한</h2>','').replace(/<\/div>$/,'')}
- <h3>예외 설정 (개별 계정)</h3><table><tr><th>아이디</th><th>추가 권한</th><th>기한</th><th></th></tr><tr><td>gs01-mgr</td><td>BK01 기관 대시보드 열람 (기관 간 교육용)</td><td>2026-12-31</td><td><button class="btn">해제</button></td></tr></table></div>`;
+ <h3>예외 설정 (개별 계정)</h3><table><tr><th>아이디</th><th>추가 권한</th><th>기한</th><th></th></tr><tr><td>gs01</td><td>BK01 기관 대시보드 열람 (기관 간 교육용)</td><td>2026-12-31</td><td><button class="btn">해제</button></td></tr></table></div>`;
  if(adminTab=='th')b=`<div class="card"><h2>판정 기준값 <span class="tag t-pri">현재 버전 v1.2</span></h2><table><tr><th>지표</th><th>개선 판정 기준</th><th>근거</th><th></th></tr>
  <tr><td>SPPB</td><td>+1점</td><td>Perera 2006</td><td><button class="btn">수정</button></td></tr>
  <tr><td>4m 보행속도</td><td>+0.10 m/s</td><td>Perera 2006</td><td><button class="btn">수정</button></td></tr>
@@ -299,10 +299,10 @@ function admin(){
  <h3>회기 알림 규칙</h3><table><tr><th>규칙</th><th>조건</th></tr><tr><td>참여 저하</td><td>따라하기 2점 이하 3회 연속</td></tr><tr><td>컨디션 저하</td><td>오늘 상태 2점 이하 2회 연속</td></tr><tr><td>낙상</td><td>낙상 보고 1회 즉시</td></tr><tr><td>보호자 참여 권장</td><td>환경·맥락 2점 이하 4회 이상</td></tr></table>
  <h3>변경 이력</h3><table><tr><td>v1.2</td><td>2026-11-20</td><td>K-MBI 기준 잠정 15점 추가</td></tr><tr><td>v1.1</td><td>2026-11-12</td><td>K-LSA, 악력, 손가락 고리 추가</td></tr></table></div>`;
  if(adminTab=='log')b=`<div class="card"><h2>접근 기록</h2><div class="scroll"><table><tr><th>시각</th><th>아이디</th><th>행위</th><th>대상</th></tr>
- <tr><td>11-20 17:42</td><td>res01</td><td>가명 원자료 내려받기</td><td>사전·사후 v1.2 (78명)</td></tr>
+ <tr><td>11-20 17:42</td><td>res</td><td>가명 원자료 내려받기</td><td>사전·사후 v1.2 (78명)</td></tr>
  <tr><td>11-20 16:10</td><td>gs01-p03</td><td>회기 기록 입력</td><td>GS01-2611-007 12회기</td></tr>
- <tr><td>11-20 15:55</td><td>gs01-mgr</td><td>계정 추가 요청</td><td>gs01-p04</td></tr>
- <tr><td>11-20 11:03</td><td>gsso01</td><td>사업 대시보드 열람</td><td>전체</td></tr>
+ <tr><td>11-20 15:55</td><td>gs01</td><td>계정 추가 요청</td><td>gs01-p04</td></tr>
+ <tr><td>11-20 11:03</td><td>gsso</td><td>사업 대시보드 열람</td><td>전체</td></tr>
  <tr><td>11-20 09:30</td><td>gs01-p03</td><td>권한 밖 접근 시도 <span class="tag t-bad">차단</span></td><td>BK01-2611-002</td></tr>
  </table></div></div>`;
  if(adminTab=='exp')b=`<div class="card"><h2>자료 내보내기</h2><table><tr><th>자료</th><th>형식</th><th></th></tr>
@@ -312,7 +312,7 @@ function admin(){
  <tr><td>사회서비스원 제출용 집계</td><td>XLSX</td><td><button class="btn">내려받기</button></td></tr></table>
  <p class="note">내려받기는 모두 접근 기록에 남습니다.</p></div>`;
  if(adminTab=='all')b=`<div class="card"><h2>전체 화면 보기</h2><p>총괄관리자는 아래 아이디의 화면 구성을 미리 볼 수 있습니다. 미리보기의 이름은 예시이며, 실제 운영에서 총괄관리자 계정에는 이름 대신 등록번호만 표시됩니다.</p>
- ${ACCTS.filter(a=>a.role!='총괄관리자'&&a.st!='승인 대기'&&a.id!='bk01-mgr').map(a=>`<button class="btn" data-go="${a.id}" style="margin:3px">${a.id} 화면</button>`).join('')}</div>`;
+ ${ACCTS.filter(a=>a.role!='총괄관리자'&&a.st!='승인 대기'&&a.id!='bk01').map(a=>`<button class="btn" data-go="${a.id}" style="margin:3px">${a.id} 화면</button>`).join('')}</div>`;
  return k+nav+b;
 }
 
@@ -402,7 +402,7 @@ function showLogin(msg){SES=null;ss_('ses',null);document.getElementById('login'
   const id=document.getElementById('lgi').value.trim(),pw=document.getElementById('lgp').value;if(!id||!pw){m.textContent='아이디와 비밀번호를 입력하세요.';return}
   b.disabled=true;m.textContent='';api({action:'login',id,pw}).then(j=>{b.disabled=false;if(!j.ok){m.textContent=j.error||'로그인 실패';return}SES=j;ss_('ses',JSON.stringify(j));j.mustChange?showChange():enter()}).catch(e=>{b.disabled=false;m.textContent='연결 실패: '+e.message})};
  document.getElementById('lgb').onclick=go;document.getElementById('lgp').onkeydown=e=>{if(e.key==='Enter')go()}}
-function showChange(){document.getElementById('lgform').innerHTML=`<p class="note">처음 로그인하셨습니다. 새 비밀번호를 정해 주세요 (영문과 숫자를 섞어 8자 이상).</p><input id="np1" type="password" placeholder="새 비밀번호" autocomplete="new-password"><input id="np2" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password"><button id="npb">비밀번호 바꾸기</button>`;
+function showChange(){document.getElementById('lgform').innerHTML=`<p class="note">처음 로그인하셨습니다. 새 비밀번호를 정해 주세요 (4자 이상).</p><input id="np1" type="password" placeholder="새 비밀번호" autocomplete="new-password"><input id="np2" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password"><button id="npb">비밀번호 바꾸기</button>`;
  document.getElementById('lgmsg').textContent='';
  document.getElementById('npb').onclick=()=>{const m=document.getElementById('lgmsg'),a=document.getElementById('np1').value,b=document.getElementById('np2').value;if(a!==b){m.textContent='두 비밀번호가 다릅니다.';return}
   api({action:'changepw',token:SES.token,pw:a}).then(j=>{if(!j.ok){m.textContent=j.error;return}SES=Object.assign(SES,j);ss_('ses',JSON.stringify(SES));enter()}).catch(e=>m.textContent='연결 실패: '+e.message)}}
@@ -413,7 +413,7 @@ function enter(){document.getElementById('login').classList.add('hidden');['hdr'
  let w=document.getElementById('who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.getElementById('hdr').appendChild(w)}
  w.innerHTML=`<span>${esc(SES.nm)} · ${esc(SES.id)} (${esc(SES.role)})</span><button id="lo">로그아웃</button>`;
  document.getElementById('lo').onclick=()=>{api({action:'logout',token:SES.token}).catch(()=>{});showLogin('로그아웃했습니다.')};
- if(isAdmin){tab='arch';cur='admin01'}else{tab='view';const a=ACCTS.find(x=>x.id===SES.id)||ACCTS.find(x=>x.role===SES.role);cur=a?a.id:cur}
+ if(isAdmin){tab='arch';cur='admin'}else{tab='view';const a=ACCTS.find(x=>x.id===SES.id)||ACCTS.find(x=>x.role===SES.role);cur=a?a.id:cur}
  render()}
 const _view=view;view=function(){return SES&&SES.role!=='총괄관리자'?`<div id="scr">${screen()}</div>`:_view()};
 (()=>{let s=null;try{s=JSON.parse(ss_('ses')||'null')}catch(e){}
