@@ -388,7 +388,7 @@ function render(){
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 
 /* ---------- 로그인 ---------- */
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbynzA1ZGyzr46PB6CizJS-mc49cjqQGMskCdDw9s8SaHw8CVhHPh6Q2AKz7y9d8NYnS/exec';
 const ss_=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}};
 const shUrl=()=>{try{return SHEET_URL||localStorage.getItem('sheetUrl')||''}catch(e){return SHEET_URL}};
 let SES=null;

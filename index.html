@@ -572,7 +572,7 @@ h+=vidBlock(s1,guard);
 if(mism)h+=`<div class="say">체감은 좋아졌으나 K-MBI 유지 판정: 재가 노인 K-MBI 기준 산출용 사례로 자동 표시</div>`;
 if((p.struct||[]).some(s=>s!=='없음'))h+=`<div class="how">신체구조 체크: ${p.struct.join(', ')} (운동 처방 시 고려)</div>`;return h}
 
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbynzA1ZGyzr46PB6CizJS-mc49cjqQGMskCdDw9s8SaHw8CVhHPh6Q2AKz7y9d8NYnS/exec';
 const shUrl=()=>{try{return SHEET_URL||localStorage.getItem('sheetUrl')||''}catch(e){return SHEET_URL}};
 const flat=(o,p='',r={})=>{for(const[k,v]of Object.entries(o||{})){if(k[0]==='_')continue;const n=p?p+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,n,r);else if(Array.isArray(v)&&v.some(x=>x&&typeof x==='object'))flat(Object.fromEntries(v.map((x,j)=>[j,x])),n,r);else r[n]=Array.isArray(v)?v.join(', '):v}return r};
 const buildPayload=()=>{const a=clone(A[mode]);const out={mode,ts:new Date().toISOString(),times:JSON.stringify(a._t||{})};
