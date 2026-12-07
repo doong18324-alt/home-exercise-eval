@@ -80,10 +80,22 @@ th,td{border-bottom:0.5px solid var(--line);padding:9px 8px}
 .ulist div.sel{background:var(--pri2);border-radius:10px}
 
 table td:first-child,table th:first-child{white-space:nowrap;word-break:keep-all}
+
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lg{width:100%;max-width:380px;background:var(--card,#fff);border-radius:18px;padding:28px 22px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.lg h1{font-size:24px;margin:0 0 6px}
+.lg input{display:block;width:100%;box-sizing:border-box;margin:8px 0;min-height:46px;padding:10px 14px;border:0;border-radius:12px;background:rgba(118,118,128,.12);font:inherit;font-size:16px}
+.lg button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#007aff;color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.lg button:disabled{opacity:.5}
+.lgmsg{min-height:20px;margin-top:10px;font-size:14px;color:#d70015}
+.hidden{display:none!important}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut,#6b7280);margin-top:6px}
+.who button{background:none;border:0;color:#007aff;font:inherit;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
-<header>
+<div id="login" class="hidden"><div class="lg"><h1>방문맞춤운동 평가 시스템</h1><p class="note">총괄관리자 · 발주기관 · 연구원 · 기관관리자 전용입니다. 제공인력은 평가 앱을, 이용자·보호자는 열람코드를 사용합니다.</p><div id="lgform"></div><div id="lgmsg" class="lgmsg"></div></div></div>
+<header class="hidden" id="hdr">
 <h1>방문맞춤운동 평가 시스템: 구조와 권한</h1>
 <div class="tabs" id="tabs">
 <button data-t="arch" class="on">① 구조도</button>
@@ -91,7 +103,7 @@ table td:first-child,table th:first-child{white-space:nowrap;word-break:keep-all
 <button data-t="view">③ 아이디별 화면</button>
 </div>
 </header>
-<main id="main"></main>
+<main id="main" class="hidden"></main>
 
 <script>
 /* ---------- 예시 데이터 ---------- */
@@ -374,7 +386,39 @@ function render(){
  document.querySelectorAll('[data-w]').forEach(x=>x.onchange=()=>{W[x.dataset.w]=+x.value||0;render()});
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
-render();
+
+/* ---------- 로그인 ---------- */
+const SHEET_URL='';
+const ss_=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}};
+const shUrl=()=>{try{return SHEET_URL||localStorage.getItem('sheetUrl')||''}catch(e){return SHEET_URL}};
+let SES=null;
+const api=o=>fetch(shUrl(),{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showLogin(msg){SES=null;ss_('ses',null);document.getElementById('login').classList.remove('hidden');['hdr','main'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+ const need=!SHEET_URL;
+ document.getElementById('lgform').innerHTML=(need?`<input id="lgu" placeholder="시트 웹앱 주소 (…/exec)" value="${esc(shUrl())}">`:'')+`<input id="lgi" placeholder="아이디" autocomplete="username" autocapitalize="off"><input id="lgp" type="password" placeholder="비밀번호" autocomplete="current-password"><button id="lgb">로그인</button>`;
+ document.getElementById('lgmsg').textContent=msg||'';
+ const go=()=>{const m=document.getElementById('lgmsg'),b=document.getElementById('lgb');if(need){const u=document.getElementById('lgu').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){m.textContent='웹앱 주소 형식이 아닙니다.';return}try{localStorage.setItem('sheetUrl',u)}catch(e){}}
+  const id=document.getElementById('lgi').value.trim(),pw=document.getElementById('lgp').value;if(!id||!pw){m.textContent='아이디와 비밀번호를 입력하세요.';return}
+  b.disabled=true;m.textContent='';api({action:'login',id,pw}).then(j=>{b.disabled=false;if(!j.ok){m.textContent=j.error||'로그인 실패';return}SES=j;ss_('ses',JSON.stringify(j));j.mustChange?showChange():enter()}).catch(e=>{b.disabled=false;m.textContent='연결 실패: '+e.message})};
+ document.getElementById('lgb').onclick=go;document.getElementById('lgp').onkeydown=e=>{if(e.key==='Enter')go()}}
+function showChange(){document.getElementById('lgform').innerHTML=`<p class="note">처음 로그인하셨습니다. 새 비밀번호를 정해 주세요 (영문과 숫자를 섞어 8자 이상).</p><input id="np1" type="password" placeholder="새 비밀번호" autocomplete="new-password"><input id="np2" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password"><button id="npb">비밀번호 바꾸기</button>`;
+ document.getElementById('lgmsg').textContent='';
+ document.getElementById('npb').onclick=()=>{const m=document.getElementById('lgmsg'),a=document.getElementById('np1').value,b=document.getElementById('np2').value;if(a!==b){m.textContent='두 비밀번호가 다릅니다.';return}
+  api({action:'changepw',token:SES.token,pw:a}).then(j=>{if(!j.ok){m.textContent=j.error;return}SES=Object.assign(SES,j);ss_('ses',JSON.stringify(SES));enter()}).catch(e=>m.textContent='연결 실패: '+e.message)}}
+function enter(){document.getElementById('login').classList.add('hidden');['hdr','main'].forEach(x=>document.getElementById(x).classList.remove('hidden'));
+ const isAdmin=SES.role==='총괄관리자';
+ document.querySelector('#hdr h1').textContent=isAdmin?'방문맞춤운동 평가 시스템: 구조와 권한':'방문맞춤운동 평가 시스템';
+ document.getElementById('tabs').classList.toggle('hidden',!isAdmin);
+ let w=document.getElementById('who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.getElementById('hdr').appendChild(w)}
+ w.innerHTML=`<span>${esc(SES.nm)} · ${esc(SES.id)} (${esc(SES.role)})</span><button id="lo">로그아웃</button>`;
+ document.getElementById('lo').onclick=()=>{api({action:'logout',token:SES.token}).catch(()=>{});showLogin('로그아웃했습니다.')};
+ if(isAdmin){tab='arch';cur='admin01'}else{tab='view';const a=ACCTS.find(x=>x.id===SES.id)||ACCTS.find(x=>x.role===SES.role);cur=a?a.id:cur}
+ render()}
+const _view=view;view=function(){return SES&&SES.role!=='총괄관리자'?`<div id="scr">${screen()}</div>`:_view()};
+(()=>{let s=null;try{s=JSON.parse(ss_('ses')||'null')}catch(e){}
+ if(!s||!shUrl())return showLogin();
+ SES=s;api({action:'whoami',token:s.token}).then(j=>{if(!j.ok)return showLogin(j.error);SES=Object.assign(s,j);j.mustChange?(document.getElementById('login').classList.remove('hidden'),showChange()):enter()}).catch(()=>showLogin('연결 실패'))})();
 </script>
 </body>
 </html>
