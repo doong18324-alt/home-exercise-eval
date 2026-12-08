@@ -163,7 +163,7 @@ const iaTot=a=>IAD.reduce((t,_,j)=>t+(+a['ia'+j]>0?+a['ia'+j]:0),0);
 const iaN=a=>IAD.filter((_,j)=>+a['ia'+j]>0).length;
 const iaTxt=a=>`${iaTot(a)}점 (채점 ${iaN(a)}문항, 도움 필요 ${iaDep(a)}개)`;
 const ipMet=a=>{const p=a.ipaq||{};const m=(d,t,w)=>(+d||0)*(+t||0)*w;return Math.round(m(p.vd,p.vt,8)+m(p.md,p.mt,4)+m(p.wd,p.wt,3.3))};
-const calfCut=()=>((A.pre.reg||{}).sex==='여'?33:34);
+const calfCut=()=>((A.pre.reg||{}).sex==='여성'?33:34);
 const KM=[['개인위생',5],['목욕',5],['식사',10],['용변 처리',10],['계단 오르기',10],['옷 입기',10],['대변 조절',10],['소변 조절',10],['보행',15],['의자·침대 이동',15]];
 const LV=['과제 수행 불가','최대 도움 필요','중등도 도움 필요','최소 도움·감시','완전 독립'];
 const PTS={5:[0,1,3,4,5],10:[0,2,5,8,10],15:[0,3,8,12,15]};
