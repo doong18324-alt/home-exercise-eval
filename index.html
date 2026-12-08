@@ -125,6 +125,8 @@ div:has(> .seg){position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(4vw,12px
 .tag{background:var(--bg-neutral);border-radius:999px;font-weight:500}
 /* 하단 도구막대 */
 .box > div:has(> #nx){position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0!important;padding:10px max(16px,calc((100vw - 720px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface-2) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:0.5px solid var(--border)}
+#q .skipb{display:inline-flex;align-items:center;margin:6px 0 4px;padding:0 14px;background:var(--bg-neutral);border:0;color:var(--text-accent);min-height:36px;border-radius:18px;font-size:15px;font-weight:600}
+#q .skipd{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg-neutral);color:var(--text-secondary);font-size:15px;line-height:1.5}
 #nx{min-width:140px;border-radius:14px;min-height:48px;font-size:17px}
 #pv{font-size:17px;min-height:48px}
 #shb{background:var(--text-accent);color:#fff;font-weight:600;border-radius:12px;min-height:44px;padding:8px 18px}
@@ -293,7 +295,7 @@ function tags(a){const p=A.pre,t=[],d=p.demo||{};
  if(p.clock&&mcS(p)<=2)t.push(['인지 저하 의심','기억 주의']);
  if(a.fr){const k=frTot(a);if(k>=3)t.push(['노쇠','기력 저하']);else if(k>=1)t.push(['노쇠 전단계','기력 약간 저하'])}
  if(a.fall){const n=+a.fall.n,fs=fesTot(a);if(n>=2||(n>=1&&fs>=14))t.push(['낙상 고위험','넘어짐 주의'])}
- {const g=gMax(a.grip);if(g>0&&g<gCut()&&a.yubi==='작음')t.push(['근감소 의심','근육 감소'])}
+ {const g=a.gripSkip?null:gMax(a.grip);if(g>0&&g<gCut()&&a.yubi==='작음')t.push(['근감소 의심','근육 감소'])}
  if(a.fr&&nutRisk(a))t.push(['영양 위험','식사 주의']);
  if(a.mo&&phqT(a)>=3)t.push(['우울 선별 양성','마음 건강 주의']);
  if(p.mo&&(p.mo.vis==1||p.mo.hear==1))t.push(['시각·청각 저하','눈·귀 불편']);
@@ -305,8 +307,8 @@ const TAGS=a=>tags(a).map(x=>`<span class="tag" style="background:var(--bg-warni
 const W={phys:25,adl:20,ls:15,str:10,cog:10,vit:10,mood:5,qol:5};
 const DN={phys:'신체수행',adl:'일상생활',ls:'생활반경',str:'근력',cog:'인지',vit:'활력·영양',mood:'정서',qol:'삶의 질'};
 function doms(a){const p=A.pre,o={},fac=+a.fac,cut=gCut();
- o.phys=fac>=3?spTot(a)/12*100:fac==2?15:fac==1?10:a.sit==='가능'?5:0;
- const g=gMax(a.grip);o.str=g>0?(g<cut?60*g/cut:Math.min(100,60+40*(g-cut)/(0.5*cut))):null;
+ o.phys=fac>=3?(a.sppbSkip?null:spTot(a)/12*100):fac==2?15:fac==1?10:a.sit==='가능'?5:0;
+ const g=a.gripSkip?null:gMax(a.grip);o.str=g>0?(g<cut?60*g/cut:Math.min(100,60+40*(g-cut)/(0.5*cut))):null;
  o.adl=kmTot(a);o.ls=lsaTot(a)/120*100;o.cog=p.clock?mcS(p)/5*100:null;
  const v=[];if(a.yubi)v.push({큼:100,'딱 맞음':60,작음:20}[a.yubi]);
  const ht=+(p.reg||{}).ht,wt=a===A.post?+a.wt:+(p.reg||{}).wt,b=bmiOf(ht,wt);if(b)v.push(b<18.5?50:b<25?100:b<30?80:60);
@@ -342,7 +344,13 @@ let lastKey='';
 function render(){stopMedia();const L=list();if(i>=L.length)i=L.length-1;const q=L[i],a=A[mode];if(mode+q.id!==lastKey){lastKey=mode+q.id;tStart=performance.now()}
 document.getElementById('bar').style.width=((i+1)/L.length*100)+'%';document.getElementById('err').textContent='';
 let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span><span class="tag">${q.sec}</span>${ICF[q.id]?`<span class="tag">ICF ${ICF[q.id]}</span>`:''}</span><span style="font-size:12px;color:var(--text-muted)">${i+1} / ${L.length}</span></div><div style="font-size:17px;font-weight:500;margin:8px 0 2px">${q.title}</div>`;
-h+=(V[q.t]||(()=>''))(q,a);document.getElementById('q').innerHTML=h;(B[q.t]||(()=>{}))(q,a);if(i===L.length-1)saveBox();
+const SP=['bal','gait','chair'].includes(q.t),GP=q.t==='grip',SK=SP?a.sppbSkip:GP?a.gripSkip:0;
+if((SP||GP)&&!SK)h+=`<button id="skBtn" class="skipb">${SP?'SPPB 건너뛰기':'악력 건너뛰기'}</button>`;
+if(SK)h+=`<div class="skipd">${SP?'SPPB 전체(균형·보행·의자 일어서기)':'악력'}를 건너뛰었습니다. 이 항목은 미측정으로 저장되고 점수 계산에서 빠집니다.</div><button id="skCancel" class="md" style="margin-top:10px">건너뛰기 취소하고 측정하기</button>`;else h+=(V[q.t]||(()=>''))(q,a);
+document.getElementById('q').innerHTML=h;if(!SK)(B[q.t]||(()=>{}))(q,a);
+if(SP||GP){const kk=SP?'sppbSkip':'gripSkip',sb=document.getElementById('skBtn'),sc=document.getElementById('skCancel');
+if(sb)sb.onclick=()=>{if(!confirm(SP?'SPPB 세 검사(균형·보행·의자 일어서기)를 모두 건너뛸까요?':'악력 측정을 건너뛸까요?'))return;stopMedia();a[kk]='건너뜀';(SP?['bal','gait','chair']:['grip']).forEach(x=>delete a[x]);logT();const L2=list();let j=i+1;while(SP&&j<L2.length&&['bal','gait','chair'].includes(L2[j].t))j++;i=Math.min(j,L2.length-1);render()};
+if(sc)sc.onclick=()=>{delete a[kk];if(SP){const L2=list();const f=L2.findIndex(x=>x.t==='bal');if(f>=0)i=f}render()}}if(i===L.length-1)saveBox();
 document.getElementById('pv').style.visibility=i?'visible':'hidden';document.getElementById('nx').style.visibility=i<L.length-1?'visible':'hidden'}
 const V={
 fall:(q,a)=>{a.fall=a.fall||{f:[]};return sayB(mode==='post'?'"서비스 받으시는 동안 넘어지신 적이 몇 번 있으세요?"':'"지난 1년 동안 넘어지신 적이 몇 번 있으세요?"')+`<div class="kv"><div>낙상 횟수</div>${selP(a,'fall.n',[[0,'없음'],[1,'1회'],[2,'2회'],[3,'3회 이상']])}</div>`+
@@ -416,7 +424,7 @@ gas:(q,a)=>{a.goals=a.goals||[{},{}];while(a.goals.length<2)a.goals.push({});ret
 gasr:(q,a)=>{const gs=(A.pre.goals||[]).filter(g=>g.lib&&g.base);a.achv=a.achv||[];return sayB('"처음에 세웠던 목표, 지금은 어디까지 되셨는지 같이 볼까요?"')+howB('사전에 고른 단계표에서 지금 수준을 다시 고르면 GAS 점수가 자동으로 계산됩니다.')+
 (gs.length?gs.map((G,g)=>{const L=GLIB[G.lib];const x=a.achv[g];return `<div class="lsa"><div style="font-size:14px;font-weight:500">목표 ${g+1}: ${L[0]} <span style="font-weight:400;color:var(--text-secondary)">(시작 ${G.base}단계, 기대 ${+G.base+1}단계)</span></div>${L[1].map((t,m)=>`<button class="op${x===m+1?' sel':''}" data-ga="${g}" data-gv="${m+1}">${m+1}. ${t}<small>${(s=>(s>0?'+':'')+s)(gasScore(+G.base,m+1))}점</small></button>`).join('')}</div>`}).join(''):'<div class="how">사전평가 목표가 없습니다. 사전평가를 먼저 입력하세요.</div>')},
 end:(q,a)=>{const r=a.reg||{},d=a.demo||{},b=bmiOf(+r.ht,+r.wt);const st0=a.stage||stg(+a.fac,a.sit),secs=Object.values(a._t||{}).reduce((x,y)=>x+y,0);return `<div style="font-size:17px;font-weight:700;margin:6px 0">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[st0-1]} ${NM[st0-1]}</div><div style="margin-bottom:8px">${TAGS(a)||'<span class="how">해당 꼬리표 없음</span>'}</div>`+radarBlock([{n:'사전',o:doms(a),c:'#007aff',f:0.25}])+`<div class="how" style="margin-top:8px">입력 소요 시간 약 ${Math.round(secs/60)}분 (화면별 시간이 함께 저장됩니다)</div><div class="how">저장 시 이름·생년월일·연락처는 「식별정보」에, 나머지는 등록번호와 함께 「사전평가」 시트에 1행으로 기록되고 문항별 ICF 코드가 함께 붙습니다.</div>`+[['대상자',`${r.nm||'-'} (${r.id||'-'})`,`${ageOf(r.birth)??'-'}세 ${r.sex||''}`],['신체계측',`${r.ht||'-'} cm · ${r.wt||'-'} kg`,`BMI ${b??'-'} ${bmiC(b)}`],['생활 환경',`${(DEMO[1][2].find(o=>o[0]===d.live)||[,'-'])[1]} · ${(DEMO[0][2].find(o=>o[0]===d.mar)||[,'-'])[1]}`,d.live==='독거'?'독거 알림 우선':''],['소득',(DEMO[8][2].find(o=>o[0]===d.inc)||[,'-'])[1],(d.src||[]).join(', ')],
-['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?spTot(a)+'점':'실시 불가 (FAC 3 미만)',a.fac>=3&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.grip&&!a.grip.na?gMax(a.grip)+' kg':'측정 불가',a.grip&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',a.ipaq?ipMet(a)+' MET-분/주':'-',''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
+['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?(a.sppbSkip?'건너뜀 (미측정)':spTot(a)+'점'):'실시 불가 (FAC 3 미만)',a.fac>=3&&!a.sppbSkip&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.gripSkip?'건너뜀 (미측정)':a.grip&&gMax(a.grip)>0?gMax(a.grip)+' kg':'측정 불가',!a.gripSkip&&gMax(a.grip)>0&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',a.ipaq?ipMet(a)+' MET-분/주':'-',''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
 sesend:(q,a)=>{const al=[];if(+a.con<=2)al.push('컨디션 2점 이하: 강도 하향 사유 기록');if(+a.dis>=4)al.push('불편감 4점 이상: 누적 2회 시 담당자 확인');if((a.ev||[]).includes('낙상'))al.push('낙상: 재상담 대상');if(mcS(A.pre)<=2&&+a.home<=2)al.push('인지저하 의심 + 자가운동 저조: 3회 연속 시 보호자 참여 권장');
 if((A.pre.demo||{}).live==='독거'&&((a.ev||[]).includes('낙상')||+a.con<=2))al.unshift('독거 어르신: 보호자·기관에 당일 연락 권장');const P=PEOPLE.find(p=>p.id===a.who)||{};return `<div class="how">${P.nm||''} (${a.who||'-'}) · 저장 시 「회기기록」 시트에 등록번호로 1행 추가. 알림 규칙은 누적 기록으로 판정합니다.</div>`+(al.length?al.map(x=>`<div class="say" style="background:var(--bg-warning);color:var(--text-warning)">${x}</div>`).join(''):'<div class="how">이번 회기 알림 없음</div>')},
 result:()=>result()};
@@ -537,8 +545,8 @@ case'frail':{const f=a.fr||{};return f.fat&&(+a.fac<=2||(f.r!==undefined&&f.am!=
 case'mood':{const m=a.mo||{};return m.p0!==undefined&&m.p1!==undefined&&(mode!=='pre'||(m.vis!==undefined&&m.hear!==undefined))}
 case'who':return!!a.who;case'body':return a.wt>0&&!!a.wsrc;
 case'ch':return a[q.id]!==undefined;case'num':return a[q.id]!==undefined&&a[q.id]!==''&&+a[q.id]>=q.min&&+a[q.id]<=q.max;
-case'bal':return a.bal!==undefined&&a.bal!=='';case'gait':return a.gait&&(a.gait.na||a.gait.t>0);case'chair':return a.chair&&(a.chair.na||a.chair.done);
-case'grip':return a.grip&&(a.grip.na||gMax(a.grip)>0);case'kmbi':return KM.every((_,j)=>a['km'+j]);case'eq':return[0,1,2,3,4].every(j=>a['eq'+j]);case'lsa':return(a.lsa||[]).length===5&&a.lsa.every(r=>r&&(r.go===0||(r.go===1&&r.f)));
+case'bal':return!!a.sppbSkip||(a.bal!==undefined&&a.bal!=='');case'gait':return!!a.sppbSkip||!!(a.gait&&(a.gait.na||a.gait.t>0));case'chair':return!!a.sppbSkip||!!(a.chair&&(a.chair.na||a.chair.done));
+case'grip':return!!a.gripSkip||!!(a.grip&&(a.grip.na||gMax(a.grip)>0));case'kmbi':return KM.every((_,j)=>a['km'+j]);case'eq':return[0,1,2,3,4].every(j=>a['eq'+j]);case'lsa':return(a.lsa||[]).length===5&&a.lsa.every(r=>r&&(r.go===0||(r.go===1&&r.f)));
 case'yubi':return!!a.yubi;case'iadl':return IAD.every((_,j)=>a['ia'+j]!==undefined&&a['ia'+j]!=='');case'ipaq':return['vd','vt','md','mt','wd','wt','st'].every(k=>a.ipaq&&a.ipaq[k]!==undefined&&a.ipaq[k]!=='');case'multi':return(a[q.key]||[]).length>0;case'nrs':return a.nrs!==undefined;case'mc':return!!a.clock;
 case'gas':return!!(a.goals&&a.goals[0]&&a.goals[0].lib&&a.goals[0].base);case'gasr':return(A.pre.goals||[]).filter(g=>g.lib&&g.base).every((_,g)=>a.achv&&a.achv[g]);default:return true}}
 const J=(d,t)=>d>=t?['개선','success']:d<=-t?['악화','danger']:['유지','neutral'];
@@ -547,9 +555,9 @@ function result(){const p=A.pre,q=A.post;const s0=stg(+p.fac,p.sit),s1=stg(+q.fa
 const r=p.reg||{},b0=bmiOf(+r.ht,+r.wt),b1=bmiOf(+r.ht,+q.wt);let h=`<div style="font-size:16px;font-weight:600;margin-bottom:4px">${r.nm||''} 님 · ${r.id||''} · ${ageOf(r.birth)??''}세 ${r.sex||''}</div><div style="margin-bottom:4px">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[s0-1]} ${NM[s0-1]} → ${'ⅠⅡⅢⅣⅤ'[s1-1]} ${NM[s1-1]}</div><div style="margin-bottom:8px">사후 꼬리표: ${TAGS(q)||'없음'}</div>${radarBlock([{n:'사전',o:doms(p),c:'#8e8e93',f:0.15},{n:'사후',o:doms(q),c:'#007aff',f:0.25}])}<div class="how" style="margin-top:10px">저장 시 「사후평가」와 「결과」 시트에 각 1행 추가</div><div class="rr" style="font-weight:500"><div>항목</div><div>사전 → 사후</div><div>판정 (기준)</div></div>`;
 const add=(n,v,j,c)=>{h+=`<div class="rr"><div>${n}</div><div>${v}</div><div>${tg(j[0],j[1])} ${c}</div></div>`};
 let j=J(s1-s0,1);core.push(j[0]);add('기능 단계',`${s0} → ${s1}단계`,j,'1단계');
-if(p.fac>=3&&q.fac>=3){const a=spTot(p),b=spTot(q);j=J(b-a,1);core.push(j[0]);add('SPPB',`${a} → ${b}`,j,'1.0점');
-if(p.gait.t&&q.gait.t){const g0=p.gait.d/p.gait.t,g1=q.gait.d/q.gait.t,dg=Math.round((g1-g0)*100)/100;add('보행속도',`${g0.toFixed(2)} → ${g1.toFixed(2)} m/s`,J(dg,0.1),'0.10 m/s')}}else add('SPPB','실시 불가 포함',['판정 제외','neutral'],'');
-{const m0=gMax(p.grip),m1=gMax(q.grip);if(m0>0&&m1>0)add('악력',`${m0} → ${m1} kg`,m1<gCut()?['근력 저하','warning']:['기준 이상','success'],`기준 ${gCut()}kg`)}
+if(p.fac>=3&&q.fac>=3&&!p.sppbSkip&&!q.sppbSkip){const a=spTot(p),b=spTot(q);j=J(b-a,1);core.push(j[0]);add('SPPB',`${a} → ${b}`,j,'1.0점');
+if(p.gait&&q.gait&&p.gait.t&&q.gait.t){const g0=p.gait.d/p.gait.t,g1=q.gait.d/q.gait.t,dg=Math.round((g1-g0)*100)/100;add('보행속도',`${g0.toFixed(2)} → ${g1.toFixed(2)} m/s`,J(dg,0.1),'0.10 m/s')}}else add('SPPB',p.sppbSkip||q.sppbSkip?'건너뜀 포함':'실시 불가 포함',['판정 제외','neutral'],'');
+{const m0=p.gripSkip?null:gMax(p.grip),m1=q.gripSkip?null:gMax(q.grip);if(m0>0&&m1>0)add('악력',`${m0} → ${m1} kg`,m1<gCut()?['근력 저하','warning']:['기준 이상','success'],`기준 ${gCut()}kg`)}
 const k0=kmTot(p),k1=kmTot(q);j=J(k1-k0,15);core.push(j[0]);add('K-MBI',`${k0} → ${k1} (${k1-k0>0?'+':''}${k1-k0})`,j,'잠정 15점');
 const l0=lsaTot(p),l1=lsaTot(q);add('K-LSA (참여)',`${l0} → ${l1} (${l1-l0>0?'+':''}${l1-l0})`,['참고','neutral'],'기준 미확정');
 add('손가락 고리',`${p.yubi} → ${q.yubi}`,q.yubi==='작음'?['근감소 의심','warning']:['참고','neutral'],'');
