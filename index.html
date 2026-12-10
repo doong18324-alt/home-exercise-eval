@@ -158,6 +158,11 @@ const IAD=[
 {k:'금전관리',q:'용돈이나 통장, 재산관리 같은 금전관리를 남의 도움 없이 혼자서 하십니까?',o:['도움 없이 혼자서 모든 금전관리를 한다.','용돈 정도의 금전관리는 할 수 있으나, 큰 돈 관리는 다른 사람의 도움을 받는다.','금전관리를 할 수 없어서 전적으로 다른 사람의 도움에 의존한다.'],na:1},
 {k:'전화 사용',q:'전화를 걸고 받는 일을 다른 사람의 도움 없이 혼자서 하십니까?',o:['혼자서 전화번호를 찾고 또 전화를 걸 수 있다.','알고 있는 전화번호 몇 개만 걸 수 있다.','전화를 받을 수 있지만 걸지는 못한다.','전화를 걸지도 받지도 못한다.']},
 {k:'약 챙겨먹기',q:'약을 다른 사람의 도움 없이 혼자서 잘 챙겨 드십니까?',o:['제 시간에 필요한 용량을 혼자서 챙겨먹을 수 있다.','필요한 양의 약이 먹을 수 있게 준비되어 있다면, 제 시간에 혼자 먹을 수 있다.','약을 먹을 때 마다 다른 사람이 항상 챙겨주어야 한다.']}];
+/* 앞 화면 답으로 미리 채움: 몸단장 ← K-MBI 개인위생, 근거리 외출 ← K-LSA 3단계(동네). 평가자는 확인만 하고 필요하면 바꾼다 */
+function iaPre(a){a._auto=a._auto||{};const set=(k,v)=>{if(v!=null&&(a[k]===undefined||a[k]==='')){a[k]=v;a._auto[k]=1}};
+ const km=+a.km0;if(km)set('ia0',km>=5?1:km>=3?2:3);
+ const L=a.lsa||[],l3=L[2]||{},l2=L[1]||{};if(l3.go===1)set('ia4',l3.help?2:1);else if(l3.go===0&&l2.go===0)set('ia4',3);
+ const k=Object.keys(a._auto).filter(x=>x.startsWith('ia')&&a._auto[x]);return k.length?`<div class="how">${k.map(x=>IAD[+x.slice(2)].k).join(', ')} 문항은 앞 화면 답(${k.map(x=>x==='ia0'?'K-MBI 개인위생':'K-LSA 동네 단계').join(', ')})으로 미리 채웠습니다. 맞는지만 확인하고 다르면 바꿉니다.</div>`:''}
 const iaDep=a=>IAD.filter((_,j)=>+a['ia'+j]>=2).length;
 const iaTot=a=>IAD.reduce((t,_,j)=>t+(+a['ia'+j]>0?+a['ia'+j]:0),0);
 const iaN=a=>IAD.filter((_,j)=>+a['ia'+j]>0).length;
@@ -204,10 +209,11 @@ ch('sit','이동능력','혼자 앉기 (FAC 0일 때만)','등을 기대지 않�
 {id:'grip',sec:'근력',t:'grip',title:'악력 (악력계)'},
 {id:'kmbi',sec:'일상생활',t:'kmbi',title:'K-MBI 일상생활동작'},
 {id:'lsa',sec:'참여',t:'lsa',title:'K-LSA 생활공간 평가'},
-{id:'yubi',sec:'신체구조',t:'yubi',title:'손가락 고리 검사 (종아리 근육량 선별)'},
+ch('ctool','신체구조','종아리 근육량 측정 방법','','줄자가 있으면 종아리 둘레를 재고, 없으면 손가락 고리 검사로 대신합니다. 둘 중 하나만 합니다. 사후평가도 같은 방법으로 합니다.',[['줄자','줄자로 종아리 둘레 측정','AWGS 2019 기준 (남 34, 여 33 cm)'],['고리','손가락 고리 검사','줄자가 없을 때']]),
+{id:'yubi',sec:'신체구조',t:'yubi',title:'손가락 고리 검사 (종아리 근육량 선별)',cond:a=>a.ctool==='고리'},
 {id:'iadl',sec:'일상생활',t:'iadl',title:'K-IADL 수단적 일상생활활동'},
-{id:'ipaq',sec:'신체활동',t:'ipaq',title:'신체활동량 (한국어판 IPAQ 단문형)'},
-{id:'calf',sec:'신체구조',t:'num',title:'종아리 둘레 (cm)',min:15,max:60,say:'"종아리 둘레를 줄자로 재 보겠습니다."',how:'앉은 자세에서 무릎을 90도로 굽히고 종아리의 가장 굵은 부분을 줄자로 잽니다. 좌우를 재서 큰 값을 0.1 cm 단위로 입력합니다. AWGS 2019 지역사회 선별 기준은 남 34 cm, 여 33 cm 미만입니다.'},
+{id:'ipaq',sec:'신체활동',t:'ipaq',title:'신체활동량 (한국어판 IPAQ 단문형)',cond:a=>+a.fac>0},
+{id:'calf',sec:'신체구조',t:'num',title:'종아리 둘레 (cm)',cond:a=>(a===A.post?A.pre.ctool:a.ctool)!=='고리',min:15,max:60,say:'"종아리 둘레를 줄자로 재 보겠습니다."',how:'앉은 자세에서 무릎을 90도로 굽히고 종아리의 가장 굵은 부분을 줄자로 잽니다. 좌우를 재서 큰 값을 0.1 cm 단위로 입력합니다. AWGS 2019 지역사회 선별 기준은 남 34 cm, 여 33 cm 미만입니다.'},
 {id:'struct',sec:'신체구조',t:'multi',title:'신체구조 체크리스트',key:'struct',opts:['없음','하지 절단','관절 변형·구축','하지 부종','욕창·피부 손상'],how:'해당하는 항목을 모두 누릅니다. 운동 금기와 강도 조정 판단에 씁니다.'},
 {id:'nrs',sec:'통증',t:'nrs',title:'통증 NRS'},
 ch('ptype','통증','통증 유형 (NRS 1점 이상일 때만)','그 통증은 언제부터 있었어요?','시작 시점 기준 3개월 미만은 급성, 3개월 이상은 만성입니다. 집단 판정 기준이 다릅니다(급성 1.1점, 만성 2점).',[['급성','급성 (3개월 미만)'],['만성','만성 (3개월 이상)']],a=>+a.nrs>=1),
@@ -241,10 +247,10 @@ ch('sit','이동능력','혼자 앉기 (FAC 0일 때만)','침대 끝에 등을 
 {id:'grip',sec:'근력',t:'grip',title:'악력 (악력계)'},
 {id:'kmbi',sec:'일상생활',t:'kmbi',title:'K-MBI 일상생활동작'},
 {id:'lsa',sec:'참여',t:'lsa',title:'K-LSA 생활공간 평가'},
-{id:'yubi',sec:'신체구조',t:'yubi',title:'손가락 고리 검사'},
+{id:'yubi',sec:'신체구조',t:'yubi',title:'손가락 고리 검사',cond:()=>A.pre.ctool!=='줄자'},
 {id:'iadl',sec:'일상생활',t:'iadl',title:'K-IADL 수단적 일상생활활동'},
-{id:'ipaq',sec:'신체활동',t:'ipaq',title:'신체활동량 (한국어판 IPAQ 단문형)'},
-{id:'calf',sec:'신체구조',t:'num',title:'종아리 둘레 (cm)',min:15,max:60,say:'"종아리 둘레를 줄자로 재 보겠습니다."',how:'앉은 자세에서 무릎을 90도로 굽히고 종아리의 가장 굵은 부분을 줄자로 잽니다. 좌우를 재서 큰 값을 0.1 cm 단위로 입력합니다. AWGS 2019 지역사회 선별 기준은 남 34 cm, 여 33 cm 미만입니다.'},
+{id:'ipaq',sec:'신체활동',t:'ipaq',title:'신체활동량 (한국어판 IPAQ 단문형)',cond:a=>+a.fac>0},
+{id:'calf',sec:'신체구조',t:'num',title:'종아리 둘레 (cm)',cond:a=>(a===A.post?A.pre.ctool:a.ctool)!=='고리',min:15,max:60,say:'"종아리 둘레를 줄자로 재 보겠습니다."',how:'앉은 자세에서 무릎을 90도로 굽히고 종아리의 가장 굵은 부분을 줄자로 잽니다. 좌우를 재서 큰 값을 0.1 cm 단위로 입력합니다. AWGS 2019 지역사회 선별 기준은 남 34 cm, 여 33 cm 미만입니다.'},
 {id:'nrs',sec:'통증',t:'nrs',title:'통증 NRS (사전 1점 이상일 때만)',cond:()=>+(A.pre.nrs||0)>=1},
 {id:'eq',sec:'삶의 질',t:'eq',title:'EQ-5D-5L'},
 {id:'fall',sec:'낙상',t:'fall',title:'서비스 기간 중 낙상과 낙상 두려움'},
@@ -254,7 +260,7 @@ ch('sit','이동능력','혼자 앉기 (FAC 0일 때만)','침대 끝에 등을 
 ch('grc','전반적 변화','전반적 변화 인식','서비스 받기 전과 비교해서, 혼자 일상생활 하시는 게 어떻게 달라지셨어요?','변화 판정 기준(MCID) 산출용 기준 문항입니다. 평가자가 해석을 덧붙이지 않습니다.',[[1,'아주 많이 좋아짐'],[2,'많이 좋아짐'],[3,'조금 좋아짐'],[4,'그대로'],[5,'조금 나빠짐'],[6,'많이 나빠짐'],[7,'아주 많이 나빠짐']]),
 {id:'end',t:'result',sec:'결과',title:'자동 결과지'}]};
 const EX={pre:{reg:{nm:'김순자',birth:'1948-03-12',sex:'여성',ht:152,wt:48.5,wsrc:'직접 측정',tel:'010-0000-0000',id:'GS01-2611-003',gu:'광산구',dong:'신가동'},demo:{mar:'사별',live:'독거',kids:3,contact:'월1~3회',carer:'자녀',edu:'초졸',med:'건강보험',ltc:'등급외',inc:2,src:['국민연금','기초연금'],dis:['고혈압','관절염','당뇨병'],meds:6},fall:{n:1,f:[2,2,1,3,3,3,2]},fr:{fat:3,r:1,am:1,wl:1,kg:2,per:'3~12개월',app:0},mo:{p0:1,p1:1,vis:1,hear:0},resp:'직접응답',grip:{r:[15.2,14.8],l:[13.9,14.1]},fac:3,bal:1,gait:{t:8.3,d:4},chair:{t:18,n:5,done:1},km0:4,km1:3,km2:5,km3:4,km4:2,km5:4,km6:5,km7:4,km8:3,km9:4,
-lsa:[{go:1,f:4,aid:1,help:0},{go:1,f:2,aid:1,help:0},{go:1,f:1,aid:1,help:1},{go:1,f:1,aid:1,help:1},{go:0}],yubi:'딱 맞음',struct:['관절 변형·구축'],calf:32.5,ia0:1,ia1:2,ia2:0,ia3:2,ia4:2,ia5:3,ia6:2,ia7:1,ia8:1,ia9:1,ipaq:{vd:0,vt:0,md:1,mt:20,wd:3,wt:15,st:420},nrs:5,ptype:'만성',eq0:3,eq1:2,eq2:3,eq3:3,eq4:2,vas:50,
+lsa:[{go:1,f:4,aid:1,help:0},{go:1,f:2,aid:1,help:0},{go:1,f:1,aid:1,help:1},{go:1,f:1,aid:1,help:1},{go:0}],ctool:'줄자',yubi:'딱 맞음',struct:['관절 변형·구축'],calf:32.5,ia0:1,ia1:2,ia2:0,ia3:2,ia4:2,ia5:3,ia6:2,ia7:1,ia8:1,ia9:1,ipaq:{vd:0,vt:0,md:1,mt:20,wd:3,wt:15,st:420},nrs:5,ptype:'만성',eq0:3,eq1:2,eq2:3,eq3:3,eq4:2,vas:50,
 words:['사과','기차','바다'],rec:[1,0,0],clock:'비정상',goals:[{lib:'out',base:2},{lib:'toilet',base:3}]},
 ses:{who:'GS01-2611-003',sn:6,dis:2,con:4,eng:4,dose:4,home:3,ev:['보호자 교육 실시','계획 조정']},
 post:{who:'GS01-2611-003',wt:49.6,wsrc:'직접 측정',presp:'직접응답',grip:{r:[17.0,16.4],l:[15.0,15.5]},fac:4,bal:2,gait:{t:6.5,d:4},chair:{t:15,n:5,done:1},km0:4,km1:3,km2:5,km3:4,km4:3,km5:4,km6:5,km7:4,km8:4,km9:4,
@@ -284,6 +290,8 @@ const FAT=[[1,'항상 그렇다'],[2,'거의 대부분 그렇다'],[3,'종종 �
 const PHQ=['기분이 가라앉거나, 우울하거나, 희망이 없다고 느낌','일에 흥미나 즐거움이 거의 없음'];
 const PHQL=[[0,'0 전혀 없음'],[1,'1 며칠 동안'],[2,'2 일주일 이상'],[3,'3 거의 매일']];
 const YN=[[0,'아니오'],[1,'예']];
+/* 종아리 근육량 수준: 손가락 고리 결과, 또는 종아리 둘레를 같은 세 수준으로 환산(기준 미만 작음, 기준~+2 cm 딱 맞음, 그 이상 큼) */
+const smv=a=>{const t=A.pre.ctool;if(t!=='고리'&&a.calf){const c=+a.calf,k=calfCut();return c<k?'작음':c<k+2?'딱 맞음':'큼'}return a.yubi||null};
 const fesTot=a=>(a.fall&&a.fall.f||[]).reduce((x,y)=>x+(+y||0),0);
 const wNow=()=>mode==='post'?+A.post.wt:+(A.pre.reg||{}).wt;
 const frItems=a=>{const f=a.fr||{},fac=+a.fac,dis=((A.pre.demo||{}).dis||[]).length,w=mode==='post'&&a===A.post?+A.post.wt:+(A.pre.reg||{}).wt;
@@ -295,7 +303,7 @@ function tags(a){const p=A.pre,t=[],d=p.demo||{};
  if(p.clock&&mcS(p)<=2)t.push(['인지 저하 의심','기억 주의']);
  if(a.fr){const k=frTot(a);if(k>=3)t.push(['노쇠','기력 저하']);else if(k>=1)t.push(['노쇠 전단계','기력 약간 저하'])}
  if(a.fall){const n=+a.fall.n,fs=fesTot(a);if(n>=2||(n>=1&&fs>=14))t.push(['낙상 고위험','넘어짐 주의'])}
- {const g=a.gripSkip?null:gMax(a.grip);if(g>0&&g<gCut()&&a.yubi==='작음')t.push(['근감소 의심','근육 감소']);else if(a.gripSkip&&grEst(a)===0&&a.yubi==='작음')t.push(['근감소 의심 (악력 추정)','근육 감소'])}
+ {const g=a.gripSkip?null:gMax(a.grip);if(g>0&&g<gCut()&&smv(a)==='작음')t.push(['근감소 의심','근육 감소']);else if(a.gripSkip&&grEst(a)===0&&smv(a)==='작음')t.push(['근감소 의심 (악력 추정)','근육 감소'])}
  if(a.fr&&nutRisk(a))t.push(['영양 위험','식사 주의']);
  if(a.mo&&phqT(a)>=3)t.push(['우울 선별 양성','마음 건강 주의']);
  if(p.mo&&(p.mo.vis==1||p.mo.hear==1))t.push(['시각·청각 저하','눈·귀 불편']);
@@ -319,7 +327,7 @@ function doms(a){const p=A.pre,o={},fac=+a.fac,cut=gCut();
  o.phys=fac>=3?(a.sppbSkip?spEst(a)/12*100:spTot(a)/12*100):fac==2?15:fac==1?10:a.sit==='가능'?5:0;
  const g=a.gripSkip?null:gMax(a.grip);o.str=a.gripSkip?[30,50,70][grEst(a)]:g>0?(g<cut?60*g/cut:Math.min(100,60+40*(g-cut)/(0.5*cut))):null;
  o.adl=kmTot(a);o.ls=lsaTot(a)/120*100;o.cog=p.clock?mcS(p)/5*100:null;
- const v=[];if(a.yubi)v.push({큼:100,'딱 맞음':60,작음:20}[a.yubi]);
+ const v=[],sm=smv(a);if(sm)v.push({큼:100,'딱 맞음':60,작음:20}[sm]);
  const ht=+(p.reg||{}).ht,wt=a===A.post?+a.wt:+(p.reg||{}).wt,b=bmiOf(ht,wt);if(b)v.push(b<18.5?50:b<25?100:b<30?80:60);
  if(a.fr){const f=a.fr;v.push(100-50*((f.wl==1&&+f.kg>0?1:0)+(f.app==1?1:0)));v.push((5-frTot(a))/5*100)}
  o.vit=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;
@@ -377,7 +385,10 @@ const V={
 fall:(q,a)=>{a.fall=a.fall||{f:[]};return sayB(mode==='post'?'"서비스 받으시는 동안 넘어지신 적이 몇 번 있으세요?"':'"지난 1년 동안 넘어지신 적이 몇 번 있으세요?"')+`<div class="kv"><div>낙상 횟수</div>${selP(a,'fall.n',[[0,'없음'],[1,'1회'],[2,'2회'],[3,'3회 이상']])}</div>`+
  sayB('"다음 일을 할 때 넘어질까 봐 얼마나 걱정되세요?"')+howB('Short FES-I 7문항입니다. 실제 운영에서는 한국어판 공식 문구를 그대로 읽습니다. 총점 7~28점이며 높을수록 두려움이 큽니다.')+
  FESI.map((t,k)=>`<div class="kv"><div>${k+1}. ${t}</div>${selP(a,'fall.f.'+k,FESL)}</div>`).join('')+`<div id="fesO" style="font-weight:500;margin-top:6px">Short FES-I 총점 ${fesTot(a)} / 28</div>`},
-frail:(q,a)=>{a.fr=a.fr||{};const fac=+a.fac,it=frItems(a);return howB('K-FRAIL 5문항과 영양 선별 2문항입니다. 질병 문항은 생활 환경 화면의 진단 질환(5개 이상)으로, 체중 감소 문항은 아래 체중 문항으로 자동 채점합니다.')+
+frail:(q,a)=>{a.fr=a.fr||{};const fac=+a.fac;let pre='';if(fac>=3){const f=a.fr,au=a._auto=a._auto||{},km=+a.km4,l3=(a.lsa||[])[2]||{},m=[];
+ if(f.r===undefined&&km){f.r=km>=5?0:1;au.fr_r=1}if(f.am===undefined&&l3.go===1&&!l3.aid&&!l3.help){f.am=0;au.fr_am=1}
+ if(au.fr_r)m.push('계단 문항은 K-MBI 계단 오르기');if(au.fr_am)m.push('300 m 문항은 K-LSA 동네 단계(보조기·도움 없이 다녀옴)');if(m.length)pre=`<div class="how">${m.join(', ')} 답으로 미리 채웠습니다. 맞는지만 확인하고 다르면 바꿉니다.</div>`}
+ const it=frItems(a);return pre+howB('K-FRAIL 5문항과 영양 선별 2문항입니다. 질병 문항은 생활 환경 화면의 진단 질환(5개 이상)으로, 체중 감소 문항은 아래 체중 문항으로 자동 채점합니다.')+
  `<div class="kv"><div>피로: "지난 한 달 동안 피곤하다고 느끼셨어요?"</div>${selP(a,'fr.fat',FAT)}</div>`+
  (fac<=2?`<div class="how">FAC ${fac}: 계단 오르기·300 m 걷기 문항은 "어려움"으로 자동 채점합니다.</div>`:`<div class="kv"><div>저항: "도움 없이 쉬지 않고 계단 10개를 오르기 어려우세요?"</div>${btnP(a,'fr.r',YN)}<div>이동: "도움 없이 300 m(운동장 한 바퀴 정도)를 걷기 어려우세요?"</div>${btnP(a,'fr.am',YN)}</div>`)+
  sayB('"최근 1년 사이 일부러 빼지 않았는데 몸무게가 줄었나요?"')+btnP(a,'fr.wl',YN)+(a.fr.wl==1?`<div class="kv"><div>줄어든 양 (kg)</div><input data-pi="fr.kg" type="number" step="0.5" inputmode="decimal" value="${a.fr.kg||''}"><div>시기</div>${selP(a,'fr.per',[['3개월 이내','최근 3개월 이내'],['3~12개월','3~12개월 전']])}</div>`:'')+
@@ -427,7 +438,7 @@ LSA.map((l,k)=>{const r=a.lsa[k]||{};return `<div class="lsa"><div style="font-s
 yubi:(q,a)=>howB('줄자 없이 하는 근감소 선별입니다. 의자에 앉아 무릎을 90도로 굽히고, 잘 안 쓰는 쪽 다리의 종아리 가장 굵은 부분을 본인의 양손 엄지와 검지로 만든 고리로 가볍게 감쌉니다. 본인이 어려우면 평가자가 같은 방법으로 확인합니다.')+sayB('"양손 엄지랑 검지를 이렇게 동그랗게 붙여 보세요. 그대로 종아리 제일 굵은 데를 살짝 감싸 보실래요?"')+
 `<svg width="100%" viewBox="0 0 680 120" role="img"><title>손가락 고리 검사 예시</title><desc>종아리가 고리보다 큼, 딱 맞음, 고리보다 작음의 세 가지 예시</desc>${[['큼',120,46,'#1D9E75'],['딱 맞음',340,40,'#BA7517'],['작음',560,28,'#D85A30']].map(x=>`<circle cx="${x[1]}" cy="50" r="40" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="5 3"/><ellipse cx="${x[1]}" cy="50" rx="${x[2]}" ry="${x[2]}" fill="${x[3]}" opacity="0.25"/><text class="ts" x="${x[1]}" y="108" text-anchor="middle">종아리가 ${x[0]}</text>`).join('')}</svg><div class="how">점선 원 = 손가락 고리, 색 원 = 종아리 단면</div>`+
 [['큼','종아리가 고리보다 커서 감싸지지 않음','근육량 양호'],['딱 맞음','고리와 종아리가 딱 맞음','경계'],['작음','고리와 종아리 사이에 틈이 생김','근감소 의심 (양성)']].map(o=>`<button class="op${a.yubi===o[0]?' sel':''}" data-y="${o[0]}">${o[1]}<small>${o[2]}</small></button>`).join(''),
-iadl:(q,a)=>sayB('"요즘 이런 일들은 혼자 하세요, 아니면 도움을 받으세요?"')+howB('최근 1주일의 활동을 기준으로 본인 또는 보호자에게 묻고 해당 보기를 고릅니다. 점수는 보기 번호(1~3 또는 1~4)이며 높을수록 기능이 낮습니다. 집안일, 식사 준비, 빨래하기, 금전관리는 원래 하지 않는 경우 「하지 않음」을 고르며 채점에서 제외합니다.')+IAD.map((it,j)=>`<div style="margin:10px 0 4px;font-weight:500">${j+1}. ${it.k}</div><div style="font-size:13px;color:var(--muted,#666);margin-bottom:4px">${it.q}</div><select data-k="ia${j}" style="width:100%;height:auto;min-height:34px;white-space:normal"><option value="">선택</option>${opt(it.o.map((l,m)=>[m+1,(m+1)+'. '+l]).concat(it.na?[[0,'하지 않음(원래 하지 않는 일)']]:[]),a['ia'+j])}</select>`).join('')+`<div id="iaOut" style="font-size:14px;font-weight:500;margin-top:10px"></div>`,
+iadl:(q,a)=>iaPre(a)+sayB('"요즘 이런 일들은 혼자 하세요, 아니면 도움을 받으세요?"')+howB('최근 1주일의 활동을 기준으로 본인 또는 보호자에게 묻고 해당 보기를 고릅니다. 점수는 보기 번호(1~3 또는 1~4)이며 높을수록 기능이 낮습니다. 집안일, 식사 준비, 빨래하기, 금전관리는 원래 하지 않는 경우 「하지 않음」을 고르며 채점에서 제외합니다.')+IAD.map((it,j)=>`<div style="margin:10px 0 4px;font-weight:500">${j+1}. ${it.k}</div><div style="font-size:13px;color:var(--muted,#666);margin-bottom:4px">${it.q}</div><select data-k="ia${j}" style="width:100%;height:auto;min-height:34px;white-space:normal"><option value="">선택</option>${opt(it.o.map((l,m)=>[m+1,(m+1)+'. '+l]).concat(it.na?[[0,'하지 않음(원래 하지 않는 일)']]:[]),a['ia'+j])}</select>`).join('')+`<div id="iaOut" style="font-size:14px;font-weight:500;margin-top:10px"></div>`,
 ipaq:(q,a)=>{a.ipaq=a.ipaq||{};const f=[['vd','숨이 많이 차는 격렬한 활동 (일/주)'],['vt','  한 번에 몇 분 (분/일)'],['md','숨이 조금 차는 중간 정도 활동 (일/주)'],['mt','  한 번에 몇 분 (분/일)'],['wd','10분 이상 걷기 (일/주)'],['wt','  하루에 몇 분 (분/일)'],['st','앉아 있는 시간 (분/일)']];return sayB('"지난 7일 동안 몸을 움직인 활동을 여쭤볼게요."')+howB('한국어판 IPAQ 단문형 문항입니다. 10분 이상 계속한 활동만 셉니다. 해당 없으면 0을 입력합니다.')+f.map(x=>`<div class="kv"><div>${x[1]}</div><input type="number" min="0" inputmode="numeric" data-ip="${x[0]}" value="${a.ipaq[x[0]]??''}" style="width:110px;height:34px"></div>`).join('')+`<div id="ipOut" style="font-size:14px;font-weight:500;margin-top:8px"></div>`},
 multi:(q,a)=>howB(q.how)+q.opts.map(o=>`<button class="op${(a[q.key]||[]).includes(o)?' sel':''}" data-m="${o}">${o}</button>`).join(''),
 nrs:(q,a)=>sayB(mode==='post'?'"처음에 아프다고 하셨던 곳, 지금은 몇 점쯤 되세요?"':'"지금 몸에 아프신 곳 있으세요? 0점은 전혀 안 아픈 거고, 10점은 상상할 수 있는 가장 심한 통증이에요. 특히 5점은 아파서 하던 일을 계속 못 하고 멈추거나 쉬어야 하는 정도예요. 몇 점쯤 되세요?"')+howB('숫자를 고르면 아래에 기준 설명이 나옵니다. 이용자에게 설명을 읽어 주고 맞는지 다시 확인합니다. 5점 이상은 통증 때문에 일상 활동을 이어가기 어려운 수준입니다.')+
@@ -445,7 +456,7 @@ gas:(q,a)=>{a.goals=a.goals||[{},{}];while(a.goals.length<2)a.goals.push({});ret
 gasr:(q,a)=>{const gs=(A.pre.goals||[]).filter(g=>g.lib&&g.base);a.achv=a.achv||[];return sayB('"처음에 세웠던 목표, 지금은 어디까지 되셨는지 같이 볼까요?"')+howB('사전에 고른 단계표에서 지금 수준을 다시 고르면 GAS 점수가 자동으로 계산됩니다.')+
 (gs.length?gs.map((G,g)=>{const L=GLIB[G.lib];const x=a.achv[g];return `<div class="lsa"><div style="font-size:14px;font-weight:500">목표 ${g+1}: ${L[0]} <span style="font-weight:400;color:var(--text-secondary)">(시작 ${G.base}단계, 기대 ${+G.base+1}단계)</span></div>${L[1].map((t,m)=>`<button class="op${x===m+1?' sel':''}" data-ga="${g}" data-gv="${m+1}">${m+1}. ${t}<small>${(s=>(s>0?'+':'')+s)(gasScore(+G.base,m+1))}점</small></button>`).join('')}</div>`}).join(''):'<div class="how">사전평가 목표가 없습니다. 사전평가를 먼저 입력하세요.</div>')},
 end:(q,a)=>{const r=a.reg||{},d=a.demo||{},b=bmiOf(+r.ht,+r.wt);const st0=a.stage||stg(+a.fac,a.sit),secs=Object.values(a._t||{}).reduce((x,y)=>x+y,0);return `<div style="font-size:17px;font-weight:700;margin:6px 0">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[st0-1]} ${NM[st0-1]}</div><div style="margin-bottom:8px">${TAGS(a)||'<span class="how">해당 꼬리표 없음</span>'}</div>`+radarBlock([{n:'사전',o:doms(a),c:'#007aff',f:0.25}])+`<div class="how" style="margin-top:8px">입력 소요 시간 약 ${Math.round(secs/60)}분 (화면별 시간이 함께 저장됩니다)</div><div class="how">저장 시 이름·생년월일·연락처는 「식별정보」에, 나머지는 등록번호와 함께 「사전평가」 시트에 1행으로 기록되고 문항별 ICF 코드가 함께 붙습니다.</div>`+[['대상자',`${r.nm||'-'} (${r.id||'-'})`,`${ageOf(r.birth)??'-'}세 ${r.sex||''}`],['신체계측',`${r.ht||'-'} cm · ${r.wt||'-'} kg`,`BMI ${b??'-'} ${bmiC(b)}`],['생활 환경',`${(DEMO[1][2].find(o=>o[0]===d.live)||[,'-'])[1]} · ${(DEMO[0][2].find(o=>o[0]===d.mar)||[,'-'])[1]}`,d.live==='독거'?'독거 알림 우선':''],['소득',(DEMO[8][2].find(o=>o[0]===d.inc)||[,'-'])[1],(d.src||[]).join(', ')],
-['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?(a.sppbSkip?'건너뜀 · 설문 추정 '+spEst(a)+'점':spTot(a)+'점'):'실시 불가 (FAC 3 미만)',a.fac>=3&&!a.sppbSkip&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.gripSkip?'건너뜀 · '+GRL[grEst(a)]:a.grip&&gMax(a.grip)>0?gMax(a.grip)+' kg':'측정 불가',!a.gripSkip&&gMax(a.grip)>0&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',a.ipaq?ipMet(a)+' MET-분/주':'-',''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
+['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?(a.sppbSkip?'건너뜀 · 설문 추정 '+spEst(a)+'점':spTot(a)+'점'):'실시 불가 (FAC 3 미만)',a.fac>=3&&!a.sppbSkip&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.gripSkip?'건너뜀 · '+GRL[grEst(a)]:a.grip&&gMax(a.grip)>0?gMax(a.grip)+' kg':'측정 불가',!a.gripSkip&&gMax(a.grip)>0&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',+a.fac===0?'0 MET-분/주 (FAC 0 자동)':a.ipaq?ipMet(a)+' MET-분/주':'-',''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
 sesend:(q,a)=>{const al=[];if(+a.con<=2)al.push('컨디션 2점 이하: 강도 하향 사유 기록');if(+a.dis>=4)al.push('불편감 4점 이상: 누적 2회 시 담당자 확인');if((a.ev||[]).includes('낙상'))al.push('낙상: 재상담 대상');if(mcS(A.pre)<=2&&+a.home<=2)al.push('인지저하 의심 + 자가운동 저조: 3회 연속 시 보호자 참여 권장');
 if((A.pre.demo||{}).live==='독거'&&((a.ev||[]).includes('낙상')||+a.con<=2))al.unshift('독거 어르신: 보호자·기관에 당일 연락 권장');const P=PEOPLE.find(p=>p.id===a.who)||{};return `<div class="how">${P.nm||''} (${a.who||'-'}) · 저장 시 「회기기록」 시트에 등록번호로 1행 추가. 알림 규칙은 누적 기록으로 판정합니다.</div>`+(al.length?al.map(x=>`<div class="say" style="background:var(--bg-warning);color:var(--text-warning)">${x}</div>`).join(''):'<div class="how">이번 회기 알림 없음</div>')},
 result:()=>result()};
@@ -581,7 +592,7 @@ if(p.gait&&q.gait&&p.gait.t&&q.gait.t){const g0=p.gait.d/p.gait.t,g1=q.gait.d/q.
 {const m0=p.gripSkip?null:gMax(p.grip),m1=q.gripSkip?null:gMax(q.grip);if(m0>0&&m1>0)add('악력',`${m0} → ${m1} kg`,m1<gCut()?['근력 저하','warning']:['기준 이상','success'],`기준 ${gCut()}kg`)}
 const k0=kmTot(p),k1=kmTot(q);j=J(k1-k0,15);core.push(j[0]);add('K-MBI',`${k0} → ${k1} (${k1-k0>0?'+':''}${k1-k0})`,j,'잠정 15점');
 const l0=lsaTot(p),l1=lsaTot(q);add('K-LSA (참여)',`${l0} → ${l1} (${l1-l0>0?'+':''}${l1-l0})`,['참고','neutral'],'기준 미확정');
-add('손가락 고리',`${p.yubi} → ${q.yubi}`,q.yubi==='작음'?['근감소 의심','warning']:['참고','neutral'],'');
+if(p.yubi&&q.yubi)add('손가락 고리',`${p.yubi} → ${q.yubi}`,q.yubi==='작음'?['근감소 의심','warning']:['참고','neutral'],'');
 if(p.calf&&q.calf)add('종아리 둘레',`${p.calf} → ${q.calf} cm`,+q.calf<calfCut()?['근감소 선별 양성','warning']:['참고','neutral'],'');
 add('K-IADL',`${iaTot(p)} → ${iaTot(q)}점 (도움 필요 ${iaDep(p)} → ${iaDep(q)}개)`,iaN(p)===iaN(q)?J(iaTot(p)-iaTot(q),1):['채점 문항 수 다름','neutral'],'');
 add('신체활동',`${ipMet(p)} → ${ipMet(q)} MET-분/주`,['참고','neutral'],'');
