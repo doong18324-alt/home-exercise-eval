@@ -125,6 +125,8 @@ div:has(> .seg){position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(4vw,12px
 .tag{background:var(--bg-neutral);border-radius:999px;font-weight:500}
 /* 하단 도구막대 */
 .box > div:has(> #nx){position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0!important;padding:10px max(16px,calc((100vw - 720px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface-2) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:0.5px solid var(--border)}
+#q .cbox{background:var(--bg-neutral);border-radius:12px;padding:12px 14px;margin:8px 0 10px;font-size:14px;line-height:1.55;display:grid;gap:6px}
+#q .sgpad{display:block;width:100%;height:150px;margin-top:6px;background:#fff;border:1px solid var(--border,#d1d1d6);border-radius:12px;touch-action:none}
 #q .skipb{display:inline-flex;align-items:center;margin:6px 0 4px;padding:0 14px;background:var(--bg-neutral);border:0;color:var(--text-accent);min-height:36px;border-radius:18px;font-size:15px;font-weight:600}
 #q .skipd{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg-neutral);color:var(--text-secondary);font-size:15px;line-height:1.5}
 #nx{min-width:140px;border-radius:14px;min-height:48px;font-size:17px}
@@ -146,7 +148,7 @@ const VID=['eM8mariJUGM','2RGii92JqJ0','-uubeOppld8','vvxERtQaSbg','DG1oIVCS3iU'
 const VTT=['침상 운동','앉아서 하는 운동','잡고 하는 운동','균형과 근력 운동','활동 유지 운동'];
 const vidBlock=(st,g)=>{const id=VID[st-1],t=`${'ⅠⅡⅢⅣⅤ'[st-1]}단계 ${NM[st-1]}`;if(!id)return `<div style="margin-top:12px;padding:12px;background:var(--bg-neutral);border-radius:var(--radius)"><div style="font-size:14px;font-weight:600">${t} 안내 영상</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px">준비 중입니다.</div></div>`;return `<div style="margin-top:12px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">${t} 안내 영상 · ${VTT[st-1]}${g?' <span style="font-weight:400;color:var(--text-secondary)">(보호자 동반)</span>':''}</div><div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" title="${t} 안내 영상" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div><div style="font-size:12px;margin-top:4px"><a href="https://youtu.be/${id}" target="_blank" rel="noopener">유튜브에서 열기</a></div></div>`};
 const stg=(f,s)=>f==0?(s==='가능'?2:1):f<=2?3:f<=4?4:5;
-const ICF={fall:'d450 · 개인요인',frail:'b455 b530',mood:'b152 b210 b230',reg:'b530 (체중)',demo:'e310 e320 e340 e165 · 개인요인',who:'',body:'b530',resp:'',presp:'',fac:'d450 d465',sit:'d4153',stage:'',bal:'d415',gait:'d450',chair:'d410',grip:'b730',sex:'',kmbi:'d420 d510 d530 d540 d550 d4551',lsa:'d4600 d4602 d910',yubi:'s750',iadl:'d620 d630 d640 d470 d860',ipaq:'신체활동',pa1:'신체활동',calf:'s750',struct:'s750 s770 s810',nrs:'b280',ptype:'b280',eq:'복합',mc:'b144',gas:'개인 목표',gasr:'개인 목표',grc:'',dis:'',con:'',eng:'',dose:'',home:'',ev:'',sn:''};
+const ICF={cons:'',bun:'',fall:'d450 · 개인요인',frail:'b455 b530',mood:'b152 b210 b230',reg:'b530 (체중)',demo:'e310 e320 e340 e165 · 개인요인',who:'',body:'b530',resp:'',presp:'',fac:'d450 d465',sit:'d4153',stage:'',bal:'d415',gait:'d450',chair:'d410',grip:'b730',sex:'',kmbi:'d420 d510 d530 d540 d550 d4551',lsa:'d4600 d4602 d910',yubi:'s750',iadl:'d620 d630 d640 d470 d860',ipaq:'신체활동',pa1:'신체활동',calf:'s750',struct:'s750 s770 s810',nrs:'b280',ptype:'b280',eq:'복합',mc:'b144',gas:'개인 목표',gasr:'개인 목표',grc:'',dis:'',con:'',eng:'',dose:'',home:'',ev:'',sn:''};
 const IAD=[
 {k:'몸단장',q:'머리 빗질이나 손발톱 깎는 것, 화장(여자), 면도(남자)를 남의 도움 없이 혼자서 하십니까?',o:['(기구만 준비되어 있으면) 다른 사람의 도움 없이 혼자서 빗질, 화장 혹은 면도, 손/발톱 깎기를 혼자서 한다.','(기구가 준비되어 있더라도) 빗질, 화장, 면도, 손/발톱 깎기 중 한두 가지는 다른 사람의 도움을 받아야 한다.','(기구가 준비되어 있더라도) 타인의 도움을 받지 않고는 빗질, 화장, 면도, 손/발톱 깎기 등을 모두 하지 못한다.']},
 {k:'집안일',q:'집안의 일상적인 청소나 정리정돈, 침구정리, 설거지 등을 다른 사람의 도움 없이 혼자서 하십니까?',o:['도움 없이 혼자서 집안일을 한다.','집안일을 할 때 부분적으로 다른 사람의 도움을 받는다.','집안일을 할 수 없어서 다른 사람의 도움에 전적으로 의존한다.'],na:1},
@@ -197,9 +199,11 @@ const gasScore=(b,x)=>x<b?-2:Math.min(2,x-b-1);
 const SC5=(lo,hi,mid)=>[1,2,3,4,5].map(v=>[v,v+'점',v==1?lo:v==5?hi:v==3?mid||'':'']);
 const ch=(id,sec,title,say,how,opts,cond)=>({id,sec,title,say,how,t:'ch',opts,cond});
 const Q={pre:[
+{id:'cons',sec:'동의',t:'cons',title:'개인정보 수집·이용 동의 (첫 방문 1회)'},
 {id:'reg',sec:'대상자 등록',t:'reg',title:'대상자 등록 (첫 방문 1회)'},
 {id:'demo',sec:'인구사회학적 특성',t:'demo',title:'생활 환경과 가족 (첫 방문 1회)'},
 ch('resp','기본','응답 방식','어르신, 지금부터 몸 상태를 몇 가지 여쭤보고 간단히 움직여 보겠습니다. 힘드시면 언제든 말씀해 주세요.','본인이 질문을 이해하고 답할 수 있는지 먼저 확인합니다. 어려우면 보호자에게 대신 묻고 대리응답으로 기록합니다.',[['직접응답','직접응답'],['대리응답','대리응답 (보호자)'],['혼합','혼합 (일부 문항 보호자)']]),
+{id:'bun',sec:'평가 범위',t:'bun',title:'평가 묶음 선택'},
 ch('fac','이동능력','FAC 기능적 보행 분류','평소처럼 집 안에서 몇 걸음 걸어 보시겠어요? 제가 옆에 있겠습니다.','직접 걷는 모습을 보고 판정합니다. 보조기는 평소 쓰는 대로 사용합니다. 위험하면 걷기를 시키지 않고 0으로 기록합니다.',FAC),
 ch('sit','이동능력','혼자 앉기 (FAC 0일 때만)','등을 기대지 않고 침대 끝에 혼자 앉아 계실 수 있으세요? 한번 앉아 보시겠어요?','침대 가장자리에서 등받이 없이 30초 앉은 자세를 유지하는지 관찰합니다.',[['가능','혼자 30초 앉아 있을 수 있음'],['부분','잡거나 기대야 앉아 있을 수 있음'],['불가','앉아 있기 어려움']],a=>a.fac==0),
 {id:'stage',sec:'자동 판정',t:'info',title:'기능 단계 자동 판정'},
@@ -238,6 +242,7 @@ post:[
 {id:'who',sec:'대상자',t:'who',title:'사후평가 대상자'},
 {id:'body',sec:'신체계측',t:'body',title:'몸무게 다시 재기'},
 ch('presp','기본','응답 방식','어르신, 그동안 운동하신 결과를 확인하려고 처음에 했던 것들을 다시 해 보겠습니다.','사전과 응답 방식이 달라지면 결과지에 표시됩니다.',[['직접응답','직접응답'],['대리응답','대리응답 (보호자)'],['혼합','혼합']]),
+{id:'bun',sec:'평가 범위',t:'bun',title:'평가 묶음 선택'},
 ch('fac','이동능력','FAC 기능적 보행 분류','처음처럼 집 안에서 몇 걸음 걸어 보시겠어요?','사전과 같은 장소, 같은 보조기로 판정합니다.',FAC),
 ch('sit','이동능력','혼자 앉기 (FAC 0일 때만)','침대 끝에 등을 기대지 않고 혼자 앉아 보시겠어요?','30초 유지 여부를 관찰합니다.',[['가능','혼자 30초 가능'],['부분','잡거나 기대야 가능'],['불가','어려움']],a=>a.fac==0),
 {id:'stage',sec:'자동 판정',t:'info',title:'기능 단계 자동 판정'},
@@ -265,6 +270,8 @@ words:['사과','기차','바다'],rec:[1,0,0],clock:'비정상',goals:[{lib:'ou
 ses:{who:'GS01-2611-003',sn:6,dis:2,con:4,eng:4,dose:4,home:3,ev:['보호자 교육 실시','계획 조정']},
 post:{who:'GS01-2611-003',wt:49.6,wsrc:'직접 측정',presp:'직접응답',grip:{r:[17.0,16.4],l:[15.0,15.5]},fac:4,bal:2,gait:{t:6.5,d:4},chair:{t:15,n:5,done:1},km0:4,km1:3,km2:5,km3:4,km4:3,km5:4,km6:5,km7:4,km8:4,km9:4,
 lsa:[{go:1,f:4,aid:1,help:0},{go:1,f:3,aid:1,help:0},{go:1,f:2,aid:1,help:0},{go:1,f:1,aid:1,help:1},{go:0}],yubi:'딱 맞음',nrs:3,calf:33.1,ia0:1,ia1:2,ia2:0,ia3:2,ia4:1,ia5:2,ia6:2,ia7:1,ia8:1,ia9:1,pa1:4,eq0:2,eq1:2,eq2:2,eq3:2,eq4:2,vas:65,achv:[3,5],grc:3,fall:{n:0,f:[2,1,1,2,2,2,1]},fr:{fat:4,r:1,am:0,wl:0,app:0},mo:{p0:0,p1:1}}};
+EX.pre.cons={c1:1,c2:1,c3:1,who:'본인'};EX.pre.bun=['A','B','C'];EX.post.bun=['A','B','C'];
+try{const o=document.createElement('canvas');o.width=360;o.height=120;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,360,120);g.strokeStyle='#111';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(60,80);g.bezierCurveTo(90,20,110,100,140,55);g.bezierCurveTo(160,30,170,90,200,60);g.bezierCurveTo(230,35,250,85,300,50);g.stroke();EX.pre.cons.sig=o.toDataURL('image/png')}catch(e){}
 const ORG='GS01';
 const PEOPLE=[{id:'GS01-2611-003',nm:'김순자',birth:'1948-03-12',sex:'여성',stage:3,ses:6},{id:'GS01-2611-007',nm:'박영식',birth:'1944-09-02',sex:'남성',stage:2,ses:12},{id:'GS01-2611-009',nm:'이말순',birth:'1952-01-25',sex:'여성',stage:4,ses:12},{id:'GS01-2611-012',nm:'최정남',birth:'1946-06-30',sex:'남성',stage:3,ses:8},{id:'GS01-2611-015',nm:'정옥희',birth:'1939-11-08',sex:'여성',stage:1,ses:12},{id:'GS01-2611-018',nm:'한복례',birth:'1950-04-17',sex:'여성',stage:4,ses:3}];
 const ageOf=b=>{if(!b)return null;const d=new Date(b),n=new Date();let y=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))y--;return y};
@@ -333,6 +340,7 @@ function doms(a){const p=A.pre,o={},fac=+a.fac,cut=gCut();
  o.vit=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;
  o.mood=a.mo&&a.mo.p0!==undefined?(6-phqT(a))/6*100:null;
  const eqs=[0,1,2,3,4].map(j=>+a['eq'+j]);o.qol=eqs.every(x=>x>0)?((25-eqs.reduce((x,y)=>x+y,0))/20*100+(+a.vas||0))/2:null;
+ for(const b in BUNS)if(!inB(a,b))BUNS[b].d.forEach(k=>o[k]=null);
  for(const k in o)if(o[k]!=null)o[k]=Math.round(o[k]);return o}
 function total(o,keys){let s=0,w=0;for(const k of(keys||Object.keys(W)))if(o[k]!=null){s+=W[k]*o[k];w+=W[k]}return w?Math.round(s/w):null}
 /* 반영 가중치: 실제로 측정된 영역의 가중치 합(100 만점). 70 미만이면 통합점수는 참고용으로 표시 */
@@ -363,7 +371,12 @@ const btnP=(a,path,arr)=>`<div style="display:flex;gap:6px;flex-wrap:wrap">${arr
 let tStart=performance.now();
 const clone=o=>JSON.parse(JSON.stringify(o));
 let A={pre:clone(EX.pre),ses:clone(EX.ses),post:clone(EX.post)},mode='pre',i=0,stream=null,raf=0,tick=0;
-const list=()=>Q[mode].filter(q=>!q.cond||q.cond(A[mode]));
+/* 평가 묶음: 기본 항목(동의·등록·FAC·기능 단계·신체구조·통증·목표)은 항상, 나머지는 선택한 묶음만 */
+const BUNS={A:{nm:'신체기능',d:['phys','str','ls'],t:'SPPB(균형·4m 보행·의자 일어서기), 악력, K-LSA 생활공간, 낙상·낙상 두려움'},B:{nm:'일상생활·영양',d:['adl','vit'],t:'K-MBI, K-IADL, 신체활동, 종아리 근육량(줄자 또는 손가락 고리), K-FRAIL·영양 선별'},C:{nm:'인지·정서·삶의 질',d:['cog','mood','qol'],t:'Mini-Cog(사전), PHQ-2 우울 선별·시력·청력, EQ-5D-5L'}};
+const BOF={bal:'A',gait:'A',chair:'A',grip:'A',lsa:'A',fall:'A',kmbi:'B',iadl:'B',pa1:'B',ctool:'B',yubi:'B',calf:'B',frail:'B',eq:'C',mc:'C',mood:'C'};
+const inB=(a,b)=>!a||!Array.isArray(a.bun)||a.bun.includes(b);
+const bunTxt=a=>(Array.isArray(a.bun)?a.bun:['A','B','C']).map(b=>BUNS[b].nm).join(', ');
+const list=()=>Q[mode].filter(q=>(!q.cond||q.cond(A[mode]))&&(!BOF[q.id]||inB(A[mode],BOF[q.id])));
 const opt=(arr,v)=>arr.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${o[1]}</option>`).join('');
 const sayB=s=>s?`<div class="say">평가자 읽기: ${s}</div>`:'';
 const howB=s=>s?`<div class="how">${s}</div>`:'';
@@ -382,6 +395,23 @@ if(sb)sb.onclick=()=>{if(!confirm(SP?'SPPB 세 검사(균형·보행·의자 일
 if(sc)sc.onclick=()=>{delete a[kk];if(SP){const L2=list();const f=L2.findIndex(x=>x.t==='bal');if(f>=0)i=f}render()}}if(i===L.length-1)saveBox();
 document.getElementById('pv').style.visibility=i?'visible':'hidden';document.getElementById('nx').style.visibility=i<L.length-1?'visible':'hidden'}
 const V={
+cons:(q,a)=>{const c=a.cons=a.cons||{};return sayB('"어르신, 평가를 시작하기 전에 개인정보를 어떻게 쓰는지 설명드리고 동의를 받겠습니다."')+
+ `<div class="cbox"><div><b>수집·이용 목적</b> 광주다움 통합돌봄 방문맞춤운동 서비스 제공과 서비스 품질평가(사전·사후 평가, 회기 기록)</div>
+ <div><b>수집 항목</b> 이름, 생년월일, 성별, 연락처, 거주지(구·행정동), 키·몸무게, 생활 환경과 의료보장 정보</div>
+ <div><b>민감정보</b> 신체기능, 일상생활, 인지, 정서, 통증, 질환 등 건강에 관한 정보</div>
+ <div><b>보유·이용 기간</b> 광주사회서비스원 기록 보존 규정에 따름</div>
+ <div><b>동의를 거부할 권리</b> 동의하지 않을 수 있습니다. 다만 필수 항목에 동의하지 않으면 평가와 서비스 제공이 어려울 수 있습니다.</div></div>`+
+ [['c1','개인정보 수집·이용에 동의합니다. (필수)'],['c2','민감정보(건강정보) 처리에 동의합니다. (필수)'],['c3','평가 결과를 개인을 알아볼 수 없게 처리하여 서비스 품질 개선 통계에 활용하는 데 동의합니다. (선택)']].map(([k,t])=>`<button class="op${c[k]?' sel':''}" data-ck="${k}">${c[k]?'☑':'☐'} ${t}</button>`).join('')+
+ `<div class="kv" style="margin-top:10px"><div>서명하는 사람</div><div style="display:flex;gap:6px">${['본인','대리인'].map(x=>`<button class="md${c.who===x?' on':''}" data-cw="${x}">${x}</button>`).join('')}</div>`+
+ (c.who==='대리인'?`<div>대리인 성명</div><input data-cf="pnm" value="${c.pnm||''}" placeholder="성명"><div>관계</div><input data-cf="rel" value="${c.rel||''}" placeholder="예: 자녀, 배우자">`:'')+`</div>`+
+ `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>서명</b><button class="md" id="sgClr">다시 쓰기</button></div><canvas id="sg" class="sgpad"></canvas>`+
+ `<div class="how">동의 일시는 저장할 때 자동으로 기록됩니다. 서명과 동의 내용은 평가 기록이 아니라 「식별정보」에만 저장됩니다.</div>`},
+bun:(q,a)=>{if(!Array.isArray(a.bun))a.bun=mode==='post'&&Array.isArray(A.pre.bun)?[...A.pre.bun]:['A','B','C'];
+ const diff=mode==='post'&&Array.isArray(A.pre.bun)&&A.pre.bun.some(b=>!a.bun.includes(b));
+ return howB('필요한 묶음만 골라 평가할 수 있습니다. 동의, 등록, 이동능력(FAC), 기능 단계 판정, 신체구조, 통증, 목표 설정은 묶음과 관계없이 모두 평가합니다. 고르지 않은 묶음의 영역은 통합점수에서 빠지고 결과지에 미측정으로 표시됩니다.')+
+ Object.entries(BUNS).map(([k,b])=>`<button class="op${a.bun.includes(k)?' sel':''}" data-bn="${k}" style="text-align:left"><div style="font-weight:600">${a.bun.includes(k)?'☑':'☐'} 묶음 ${k} · ${b.nm}</div><div style="font-size:13px;color:var(--text-secondary);margin-top:2px">${b.t}</div></button>`).join('')+
+ (mode==='post'&&Array.isArray(A.pre.bun)?`<div class="how">사전평가 묶음: ${bunTxt(A.pre)}</div>`:'')+
+ (diff?`<div class="skipd">사전평가에서 한 묶음을 빼면 그 묶음은 사전·사후 비교를 할 수 없습니다.</div>`:'')},
 fall:(q,a)=>{a.fall=a.fall||{f:[]};return sayB(mode==='post'?'"서비스 받으시는 동안 넘어지신 적이 몇 번 있으세요?"':'"지난 1년 동안 넘어지신 적이 몇 번 있으세요?"')+`<div class="kv"><div>낙상 횟수</div>${selP(a,'fall.n',[[0,'없음'],[1,'1회'],[2,'2회'],[3,'3회 이상']])}</div>`+
  sayB('"다음 일을 할 때 넘어질까 봐 얼마나 걱정되세요?"')+howB('Short FES-I 7문항입니다. 실제 운영에서는 한국어판 공식 문구를 그대로 읽습니다. 총점 7~28점이며 높을수록 두려움이 큽니다.')+
  FESI.map((t,k)=>`<div class="kv"><div>${k+1}. ${t}</div>${selP(a,'fall.f.'+k,FESL)}</div>`).join('')+`<div id="fesO" style="font-weight:500;margin-top:6px">Short FES-I 총점 ${fesTot(a)} / 28</div>`},
@@ -454,12 +484,25 @@ gas:(q,a)=>{a.goals=a.goals||[{},{}];while(a.goals.length<2)a.goals.push({});ret
 [0,1].map(g=>{const G=a.goals[g]||{};const L=GLIB[G.lib];return `<div class="lsa"><div style="font-size:14px;font-weight:500">목표 ${g+1}${g?' (선택)':' (필수)'}</div><div class="kv"><div>목표 영역</div><select data-g="${g}" data-gf="lib"><option value="">선택</option>${opt(Object.entries(GLIB).map(([k,v])=>[k,v[0]]),G.lib)}</select></div>${L?`<div class="kv"><div>지금 수준</div><select data-g="${g}" data-gf="base"><option value="">선택</option>${opt(L[1].slice(0,4).map((t,m)=>[m+1,(m+1)+'. '+t]),G.base)}</select></div>${G.base?`<div style="font-size:13px;margin-top:4px">${L[1].map((t,m)=>{const sc=gasScore(+G.base,m+1);return `<div style="padding:3px 0;${m+1===+G.base+1?'color:var(--text-accent);font-weight:500':''}">${sc>0?'+':''}${sc}점 · ${t}${m+1===+G.base?' (현재)':m+1===+G.base+1?' (기대 목표)':''}</div>`}).join('')}</div>`:''}`:''}</div>`}).join('')},
 gasr:(q,a)=>{const gs=(A.pre.goals||[]).filter(g=>g.lib&&g.base);a.achv=a.achv||[];return sayB('"처음에 세웠던 목표, 지금은 어디까지 되셨는지 같이 볼까요?"')+howB('사전에 고른 단계표에서 지금 수준을 다시 고르면 GAS 점수가 자동으로 계산됩니다.')+
 (gs.length?gs.map((G,g)=>{const L=GLIB[G.lib];const x=a.achv[g];return `<div class="lsa"><div style="font-size:14px;font-weight:500">목표 ${g+1}: ${L[0]} <span style="font-weight:400;color:var(--text-secondary)">(시작 ${G.base}단계, 기대 ${+G.base+1}단계)</span></div>${L[1].map((t,m)=>`<button class="op${x===m+1?' sel':''}" data-ga="${g}" data-gv="${m+1}">${m+1}. ${t}<small>${(s=>(s>0?'+':'')+s)(gasScore(+G.base,m+1))}점</small></button>`).join('')}</div>`}).join(''):'<div class="how">사전평가 목표가 없습니다. 사전평가를 먼저 입력하세요.</div>')},
-end:(q,a)=>{const r=a.reg||{},d=a.demo||{},b=bmiOf(+r.ht,+r.wt);const st0=a.stage||stg(+a.fac,a.sit),secs=Object.values(a._t||{}).reduce((x,y)=>x+y,0);return `<div style="font-size:17px;font-weight:700;margin:6px 0">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[st0-1]} ${NM[st0-1]}</div><div style="margin-bottom:8px">${TAGS(a)||'<span class="how">해당 꼬리표 없음</span>'}</div>`+radarBlock([{n:'사전',o:doms(a),c:'#007aff',f:0.25}])+`<div class="how" style="margin-top:8px">입력 소요 시간 약 ${Math.round(secs/60)}분 (화면별 시간이 함께 저장됩니다)</div><div class="how">저장 시 이름·생년월일·연락처는 「식별정보」에, 나머지는 등록번호와 함께 「사전평가」 시트에 1행으로 기록되고 문항별 ICF 코드가 함께 붙습니다.</div>`+[['대상자',`${r.nm||'-'} (${r.id||'-'})`,`${ageOf(r.birth)??'-'}세 ${r.sex||''}`],['신체계측',`${r.ht||'-'} cm · ${r.wt||'-'} kg`,`BMI ${b??'-'} ${bmiC(b)}`],['생활 환경',`${(DEMO[1][2].find(o=>o[0]===d.live)||[,'-'])[1]} · ${(DEMO[0][2].find(o=>o[0]===d.mar)||[,'-'])[1]}`,d.live==='독거'?'독거 알림 우선':''],['소득',(DEMO.find(x=>x[0]==='inc')[2].find(o=>o[0]===d.inc)||[,'-'])[1],(d.bsl==1?'기초생활수급':d.bsl==0?'수급 아님':(d.src||[]).join(', '))],
-['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?(a.sppbSkip?'건너뜀 · 설문 추정 '+spEst(a)+'점':spTot(a)+'점'):'실시 불가 (FAC 3 미만)',a.fac>=3&&!a.sppbSkip&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.gripSkip?'건너뜀 · '+GRL[grEst(a)]:a.grip&&gMax(a.grip)>0?gMax(a.grip)+' kg':'측정 불가',!a.gripSkip&&gMax(a.grip)>0&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',+a.fac===0?'주 0일 (FAC 0 자동)':a.pa1!==undefined?'주 '+a.pa1+'일 (30분 이상)':'-',+a.pa1>=5?'권장량 충족':''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
+end:(q,a)=>{const r=a.reg||{},d=a.demo||{},b=bmiOf(+r.ht,+r.wt);const st0=a.stage||stg(+a.fac,a.sit),secs=Object.values(a._t||{}).reduce((x,y)=>x+y,0);return `<div style="font-size:17px;font-weight:700;margin:6px 0">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[st0-1]} ${NM[st0-1]}</div><div style="margin-bottom:8px">${TAGS(a)||'<span class="how">해당 꼬리표 없음</span>'}</div>`+radarBlock([{n:'사전',o:doms(a),c:'#007aff',f:0.25}])+`<div class="how" style="margin-top:8px">입력 소요 시간 약 ${Math.round(secs/60)}분 (화면별 시간이 함께 저장됩니다)</div><div class="how">저장 시 이름·생년월일·연락처는 「식별정보」에, 나머지는 등록번호와 함께 「사전평가」 시트에 1행으로 기록되고 문항별 ICF 코드가 함께 붙습니다.</div>`+[['평가 묶음',bunTxt(a),''],['대상자',`${r.nm||'-'} (${r.id||'-'})`,`${ageOf(r.birth)??'-'}세 ${r.sex||''}`],['신체계측',`${r.ht||'-'} cm · ${r.wt||'-'} kg`,`BMI ${b??'-'} ${bmiC(b)}`],['생활 환경',`${(DEMO[1][2].find(o=>o[0]===d.live)||[,'-'])[1]} · ${(DEMO[0][2].find(o=>o[0]===d.mar)||[,'-'])[1]}`,d.live==='독거'?'독거 알림 우선':''],['소득',(DEMO.find(x=>x[0]==='inc')[2].find(o=>o[0]===d.inc)||[,'-'])[1],(d.bsl==1?'기초생활수급':d.bsl==0?'수급 아님':(d.src||[]).join(', '))],
+['기능 단계',`${a.stage||stg(+a.fac,a.sit)}단계 ${NM[(a.stage||stg(+a.fac,a.sit))-1]}`,''],['SPPB',a.fac>=3?(a.sppbSkip?'건너뜀 · 설문 추정 '+spEst(a)+'점':spTot(a)+'점'):'실시 불가 (FAC 3 미만)',a.fac>=3&&!a.sppbSkip&&a.gait&&a.gait.t?'보행속도 '+(a.gait.d/a.gait.t).toFixed(2)+' m/s':''],['악력',a.gripSkip?'건너뜀 · '+GRL[grEst(a)]:a.grip&&gMax(a.grip)>0?gMax(a.grip)+' kg':'측정 불가',!a.gripSkip&&gMax(a.grip)>0&&gMax(a.grip)<gCut()?'근력 저하':''],['K-MBI',kmTot(a)+'점',''],['K-LSA',lsaTot(a)+' / 120',''],['손가락 고리',a.yubi||'-',a.yubi==='작음'?'근감소 의심':''],['종아리 둘레',a.calf?a.calf+' cm':'-',a.calf&&+a.calf<calfCut()?'근감소 선별 양성 (AWGS 2019)':''],['K-IADL',IAD.some((_,j)=>a['ia'+j]!==undefined)?iaTxt(a):'-',''],['신체활동',+a.fac===0?'주 0일 (FAC 0 자동)':a.pa1!==undefined?'주 '+a.pa1+'일 (30분 이상)':'-',+a.pa1>=5?'권장량 충족':''],['신체구조',(a.struct||[]).join(', ')||'-',''],['낙상·두려움',a.fall?`1년 ${['없음','1회','2회','3회 이상'][+a.fall.n]} · FES-I ${fesTot(a)}`:'-',''],['K-FRAIL',a.fr?frTot(a)+'점':'-',a.fr?(frTot(a)>=3?'노쇠':frTot(a)>=1?'노쇠 전단계':'건강'):''],['PHQ-2',a.mo?phqT(a)+'점':'-',a.mo&&phqT(a)>=3?'선별 양성':''],['통증',a.nrs+'점 '+(a.ptype||''),+a.nrs>=1?'사후 측정 대상':'사후 측정 제외'],['Mini-Cog',mcS(a)+'점',mcS(a)<=2?'인지저하 의심, 보호자 동반 표시':''],['목표',(a.goals||[]).filter(g=>g.lib).map(g=>GLIB[g.lib][0]).join(', '),'']].filter(r=>!{'SPPB':'A','악력':'A','K-LSA':'A','낙상·두려움':'A','K-MBI':'B','손가락 고리':'B','종아리 둘레':'B','K-IADL':'B','신체활동':'B','K-FRAIL':'B','PHQ-2':'C','Mini-Cog':'C'}[r[0]]||inB(a,{'SPPB':'A','악력':'A','K-LSA':'A','낙상·두려움':'A','K-MBI':'B','손가락 고리':'B','종아리 둘레':'B','K-IADL':'B','신체활동':'B','K-FRAIL':'B','PHQ-2':'C','Mini-Cog':'C'}[r[0]])).map(r=>`<div class="rr"><div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div></div>`).join('')},
 sesend:(q,a)=>{const al=[];if(+a.con<=2)al.push('컨디션 2점 이하: 강도 하향 사유 기록');if(+a.dis>=4)al.push('불편감 4점 이상: 누적 2회 시 담당자 확인');if((a.ev||[]).includes('낙상'))al.push('낙상: 재상담 대상');if(mcS(A.pre)<=2&&+a.home<=2)al.push('인지저하 의심 + 자가운동 저조: 3회 연속 시 보호자 참여 권장');
 if((A.pre.demo||{}).live==='독거'&&((a.ev||[]).includes('낙상')||+a.con<=2))al.unshift('독거 어르신: 보호자·기관에 당일 연락 권장');const P=PEOPLE.find(p=>p.id===a.who)||{};return `<div class="how">${P.nm||''} (${a.who||'-'}) · 저장 시 「회기기록」 시트에 등록번호로 1행 추가. 알림 규칙은 누적 기록으로 판정합니다.</div>`+(al.length?al.map(x=>`<div class="say" style="background:var(--bg-warning);color:var(--text-warning)">${x}</div>`).join(''):'<div class="how">이번 회기 알림 없음</div>')},
 result:()=>result()};
 const B={
+cons:(q,a)=>{const c=a.cons;qa('[data-ck]').forEach(b=>b.onclick=()=>{c[b.dataset.ck]=c[b.dataset.ck]?0:1;render()});
+ qa('[data-cw]').forEach(b=>b.onclick=()=>{c.who=b.dataset.cw;if(c.who==='본인'){delete c.pnm;delete c.rel}render()});
+ qa('[data-cf]').forEach(x=>x.oninput=()=>{c[x.dataset.cf]=x.value.trim()});
+ const cv=document.getElementById('sg'),r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;
+ const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#111';
+ if(c.sig){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=c.sig}
+ let dn=false,drew=false;const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ cv.onpointerdown=e=>{dn=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);g.beginPath();g.moveTo(x,y);e.preventDefault()};
+ cv.onpointermove=e=>{if(!dn)return;const[x,y]=pt(e);g.lineTo(x,y);g.stroke();drew=true;e.preventDefault()};
+ const up=()=>{if(!dn)return;dn=false;if(!drew)return;const o=document.createElement('canvas');o.width=360;o.height=120;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,360,120);og.drawImage(cv,0,0,360,120);c.sig=o.toDataURL('image/png')};
+ cv.onpointerup=up;cv.onpointercancel=up;
+ document.getElementById('sgClr').onclick=()=>{delete c.sig;render()}},
+bun:(q,a)=>qa('[data-bn]').forEach(b=>b.onclick=()=>{const k=b.dataset.bn;a.bun.includes(k)?a.bun.splice(a.bun.indexOf(k),1):a.bun.push(k);a.bun.sort();render()}),
 fall:(q,a)=>bindP(a),frail:(q,a)=>bindP(a),mood:(q,a)=>bindP(a),
 reg:(q,a)=>{const r=a.reg,o=document.getElementById('regOut');const up=()=>{const b=bmiOf(+r.ht,+r.wt);o.innerHTML=`등록번호 <b>${r.id}</b> 자동 발급 · 나이 ${ageOf(r.birth)??'-'}세 · BMI ${b??'-'} ${bmiC(b)}`};
 qa('[data-rg]').forEach(x=>x.oninput=()=>{r[x.dataset.rg]=x.type==='number'?+x.value:x.value;up()});qa('[data-sx]').forEach(b=>b.onclick=()=>{r.sex=b.dataset.sx;render()})},
@@ -569,6 +612,8 @@ document.getElementById('cUp').onclick=()=>{if(!t0||a.chair.done)return;a.chair.
 document.getElementById('cRe').onclick=()=>{clearInterval(tick);a.chair={};t0=0;ct.textContent='0.00초';cn.textContent='0 / 5회';show()};
 document.getElementById('cNa').onclick=()=>{clearInterval(tick);a.chair={na:1};t0=0;show()}}
 function valid(q){const a=A[mode];switch(q.t){
+case'cons':{const c=a.cons||{};return!!(c.c1&&c.c2&&c.sig&&c.who&&(c.who==='본인'||(c.pnm&&c.rel)))}
+case'bun':return Array.isArray(a.bun)&&a.bun.length>0;
 case'reg':{const r=a.reg||{};return!!(r.nm&&r.birth&&r.sex&&r.ht>0&&r.wt>0&&r.wsrc&&r.gu&&r.dong)}
 case'demo':{const d=a.demo||{};return DEMO.every(([k])=>d[k]!==undefined&&d[k]!=='')&&d.meds!==undefined}
 case'fall':return a.fall&&a.fall.n!==undefined&&[0,1,2,3,4,5,6].every(k=>a.fall.f&&a.fall.f[k]);
@@ -584,12 +629,13 @@ const J=(d,t)=>d>=t?['개선','success']:d<=-t?['악화','danger']:['유지','ne
 const tg=(t,k)=>`<span class="tag" style="background:var(--bg-${k});color:var(--text-${k})">${t}</span>`;
 function result(){const p=A.pre,q=A.post;const s0=stg(+p.fac,p.sit),s1=stg(+q.fac,q.sit),core=[];
 const r=p.reg||{},b0=bmiOf(+r.ht,+r.wt),b1=bmiOf(+r.ht,+q.wt);let h=`<div style="font-size:16px;font-weight:600;margin-bottom:4px">${r.nm||''} 님 · ${r.id||''} · ${ageOf(r.birth)??''}세 ${r.sex||''}</div><div style="margin-bottom:4px">생활공간 표현형 ${'ⅠⅡⅢⅣⅤ'[s0-1]} ${NM[s0-1]} → ${'ⅠⅡⅢⅣⅤ'[s1-1]} ${NM[s1-1]}</div><div style="margin-bottom:8px">사후 꼬리표: ${TAGS(q)||'없음'}</div>${radarBlock([{n:'사전',o:doms(p),c:'#8e8e93',f:0.15},{n:'사후',o:doms(q),c:'#007aff',f:0.25}])}<div class="how" style="margin-top:10px">저장 시 「사후평가」와 「결과」 시트에 각 1행 추가</div><div class="rr" style="font-weight:500"><div>항목</div><div>사전 → 사후</div><div>판정 (기준)</div></div>`;
-const add=(n,v,j,c)=>{h+=`<div class="rr"><div>${n}</div><div>${v}</div><div>${tg(j[0],j[1])} ${c}</div></div>`};
+const RB={'SPPB':'A','보행속도':'A','악력':'A','K-LSA (참여)':'A','Short FES-I':'A','K-MBI':'B','손가락 고리':'B','종아리 둘레':'B','K-IADL':'B','신체활동':'B','K-FRAIL':'B','PHQ-2':'C','EQ-5D VAS':'C'},bOK=b=>inB(p,b)&&inB(q,b);
+const add=(n,v,j,c)=>{if(RB[n]&&!bOK(RB[n]))return;h+=`<div class="rr"><div>${n}</div><div>${v}</div><div>${tg(j[0],j[1])} ${c}</div></div>`};
 let j=J(s1-s0,1);core.push(j[0]);add('기능 단계',`${s0} → ${s1}단계`,j,'1단계');
-if(p.fac>=3&&q.fac>=3&&!p.sppbSkip&&!q.sppbSkip){const a=spTot(p),b=spTot(q);j=J(b-a,1);core.push(j[0]);add('SPPB',`${a} → ${b}`,j,'1.0점');
+if(!bOK('A')){}else if(p.fac>=3&&q.fac>=3&&!p.sppbSkip&&!q.sppbSkip){const a=spTot(p),b=spTot(q);j=J(b-a,1);core.push(j[0]);add('SPPB',`${a} → ${b}`,j,'1.0점');
 if(p.gait&&q.gait&&p.gait.t&&q.gait.t){const g0=p.gait.d/p.gait.t,g1=q.gait.d/q.gait.t,dg=Math.round((g1-g0)*100)/100;add('보행속도',`${g0.toFixed(2)} → ${g1.toFixed(2)} m/s`,J(dg,0.1),'0.10 m/s')}}else add('SPPB',p.sppbSkip||q.sppbSkip?'건너뜀 포함':'실시 불가 포함',['판정 제외','neutral'],'');
 {const m0=p.gripSkip?null:gMax(p.grip),m1=q.gripSkip?null:gMax(q.grip);if(m0>0&&m1>0)add('악력',`${m0} → ${m1} kg`,m1<gCut()?['근력 저하','warning']:['기준 이상','success'],`기준 ${gCut()}kg`)}
-const k0=kmTot(p),k1=kmTot(q);j=J(k1-k0,15);core.push(j[0]);add('K-MBI',`${k0} → ${k1} (${k1-k0>0?'+':''}${k1-k0})`,j,'잠정 15점');
+const k0=kmTot(p),k1=kmTot(q);j=J(k1-k0,15);if(bOK('B'))core.push(j[0]);add('K-MBI',`${k0} → ${k1} (${k1-k0>0?'+':''}${k1-k0})`,j,'잠정 15점');
 const l0=lsaTot(p),l1=lsaTot(q);add('K-LSA (참여)',`${l0} → ${l1} (${l1-l0>0?'+':''}${l1-l0})`,['참고','neutral'],'기준 미확정');
 if(p.yubi&&q.yubi)add('손가락 고리',`${p.yubi} → ${q.yubi}`,q.yubi==='작음'?['근감소 의심','warning']:['참고','neutral'],'');
 if(p.calf&&q.calf)add('종아리 둘레',`${p.calf} → ${q.calf} cm`,+q.calf<calfCut()?['근감소 선별 양성','warning']:['참고','neutral'],'');
@@ -615,9 +661,9 @@ const SHEET_URL='https://script.google.com/macros/s/AKfycbynzA1ZGyzr46PB6CizJS-m
 const shUrl=()=>{try{return SHEET_URL||localStorage.getItem('sheetUrl')||''}catch(e){return SHEET_URL}};
 const flat=(o,p='',r={})=>{for(const[k,v]of Object.entries(o||{})){if(k[0]==='_')continue;const n=p?p+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,n,r);else if(Array.isArray(v)&&v.some(x=>x&&typeof x==='object'))flat(Object.fromEntries(v.map((x,j)=>[j,x])),n,r);else r[n]=Array.isArray(v)?v.join(', '):v}return r};
 const buildPayload=()=>{const a=clone(A[mode]);const out={mode,ts:new Date().toISOString(),times:JSON.stringify(a._t||{})};
-if(mode==='pre'){const r=a.reg=a.reg||{};out.ident={'등록번호':r.id,'이름':r.nm,'생년월일':r.birth,'연락처':r.tel};delete r.nm;delete r.birth;delete r.tel;out.id=r.id;out.stage=a.stage||stg(+a.fac,a.sit)}
+if(mode==='pre'){const r=a.reg=a.reg||{},c=a.cons||{};out.ident={'등록번호':r.id,'이름':r.nm,'생년월일':r.birth,'연락처':r.tel,'동의일시':out.ts,'개인정보 수집·이용 동의':c.c1?'동의':'미동의','민감정보 처리 동의':c.c2?'동의':'미동의','통계 활용 동의(선택)':c.c3?'동의':'미동의','서명자':c.who==='대리인'?`대리인 ${c.pnm||''} (${c.rel||''})`:'본인','서명':c.sig||''};delete a.cons;delete r.nm;delete r.birth;delete r.tel;out.id=r.id;out.stage=a.stage||stg(+a.fac,a.sit)}
 else{out.id=a.who;if(mode==='post'){out.stage=stg(+a.fac,a.sit);const p=A.pre;out.result={'등록번호':a.who,'사전 단계':p.stage||stg(+p.fac,p.sit),'사후 단계':out.stage,'전반적 변화(grc)':a.grc}}}
-out.row=flat(a);
+out.row=flat(a);if(mode!=='ses'){delete out.row.bun;out.row['평가묶음']=bunTxt(A[mode])}
 if(mode!=='ses'){const o=doms(A[mode]);out.row['통합기능점수']=total(o);out.row['반영가중치']=cover(o);out.row['미측정영역']=missing(o).map(k=>DN[k]).join(',');out.row['SPPB추정']=A[mode].sppbSkip&&+A[mode].fac>=3?spEst(A[mode]):'';out.row['악력추정']=A[mode].gripSkip?GRL[grEst(A[mode])]:'';out.row['추정영역']=(o.est||[]).map(k=>DN[k]).join(',');
  if(mode==='post'){const op=doms(A.pre),cm=common([op,o]);Object.assign(out.result,{'사전 통합점수(공통영역)':total(op,cm),'사후 통합점수(공통영역)':total(o,cm),'공통 반영가중치':cover(o,cm)})}}
 return out};
@@ -629,7 +675,7 @@ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){st.textCon
 logT();const p=buildPayload();if(!p.id){st.textContent='등록번호(대상자)가 없습니다.';return}
 st.textContent='저장 중…';fetch(url,{method:'POST',body:JSON.stringify(p)}).then(r=>r.json()).then(j=>{st.textContent=j.ok?`저장됨: ${j.saved.join(', ')}`:'실패: '+(j.error||'')}).catch(e=>{st.textContent='전송 실패: '+e.message})}}
 const logT=()=>{const q=list()[i],a=A[mode];if(!q)return;a._t=a._t||{};a._t[q.id]=Math.round(((a._t[q.id]||0)+(performance.now()-tStart)/1000)*10)/10};
-document.getElementById('nx').onclick=()=>{const q=list()[i];logT();if(!valid(q)){document.getElementById('err').textContent='응답을 입력해야 다음으로 넘어갑니다.';return}i++;render()};
+document.getElementById('nx').onclick=()=>{const q=list()[i];logT();if(!valid(q)){document.getElementById('err').textContent=q.t==='cons'?'필수 항목 두 개에 동의하고 서명해야 다음으로 넘어갑니다. 대리인이면 성명과 관계도 적습니다.':q.t==='bun'?'묶음을 하나 이상 골라야 합니다.':'응답을 입력해야 다음으로 넘어갑니다.';return}i++;render()};
 document.getElementById('pv').onclick=()=>{logT();i--;render()};
 document.querySelectorAll('.md[data-m]').forEach(b=>b.onclick=()=>{showV(false);mode=b.dataset.m;i=0;document.querySelectorAll('.md[data-m]').forEach(x=>x.classList.toggle('on',x===b));render()});
 document.getElementById('fill').onclick=()=>{A={pre:clone(EX.pre),ses:clone(EX.ses),post:clone(EX.post)};render()};
