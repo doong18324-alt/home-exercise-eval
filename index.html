@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:8px;padding:4px 8px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hidden{display:none}
-</style></head><body><div class="wrap"><h1>방문맞춤운동 평가</h1><div class="sub">예시값이 채워진 상태로 열립니다. 마지막 화면의 「구글 시트에 저장」을 누를 때만 연결된 시트에 기록되며, 영상은 저장하지 않습니다.</div>
+</style></head><body><div class="wrap"><h1>방문맞춤운동 평가</h1><div class="sub" id="sub">예시값이 채워진 상태로 열립니다. 마지막 화면의 「구글 시트에 저장」을 누를 때만 연결된 시트에 기록되며, 영상은 저장하지 않습니다.</div>
 <h2 class="sr-only">방문맞춤운동 평가 웹앱 목업 2판: 예시값이 채워진 사전평가, 회기 모니터링, 사후평가 흐름</h2>
 <style>
 .md{font-size:14px;padding:6px 12px}.md.on{border-color:var(--border-accent);color:var(--text-accent);background:var(--bg-accent)}
@@ -125,6 +125,11 @@ div:has(> .seg){position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(4vw,12px
 .tag{background:var(--bg-neutral);border-radius:999px;font-weight:500}
 /* 하단 도구막대 */
 .box > div:has(> #nx){position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0!important;padding:10px max(16px,calc((100vw - 720px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface-2) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:0.5px solid var(--border)}
+#acc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 14px;margin:0 0 12px;background:var(--surface-2,#fff);border-radius:12px;font-size:14px}
+#lgd{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#lgd form{background:#fff;color:#111;border-radius:18px;padding:22px;width:min(360px,100%);display:grid;gap:10px}
+#lgd input{height:46px;font-size:16px;border:1px solid #d1d1d6;border-radius:12px;padding:0 14px;background:#fff;color:#111}
+#lgd .md{min-height:46px;border-radius:12px;font-size:16px}#lgd #lgb{background:var(--text-accent);color:#fff;font-weight:600}
 #q .cbox{background:var(--bg-neutral);border-radius:12px;padding:12px 14px;margin:8px 0 10px;font-size:14px;line-height:1.55;display:grid;gap:6px}
 #q .sgpad{display:block;width:100%;height:150px;margin-top:6px;background:#fff;border:1px solid var(--border,#d1d1d6);border-radius:12px;touch-action:none}
 #q .skipb{display:inline-flex;align-items:center;margin:6px 0 4px;padding:0 14px;background:var(--bg-neutral);border:0;color:var(--text-accent);min-height:36px;border-radius:18px;font-size:15px;font-weight:600}
@@ -135,6 +140,7 @@ div:has(> .seg){position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(4vw,12px
 #shu{width:100%;background:var(--surface-2)!important}
 #q a,#vpanel a{color:var(--text-accent);text-decoration:none}
 </style>
+<div id="acc"></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
 <div class="seg"><button class="md" data-m="pre">사전평가</button><button class="md" data-m="ses">회기 모니터링</button><button class="md" data-m="post">사후평가</button></div>
 <span style="flex:1 0 auto;display:flex;justify-content:center"><button class="md vbtn" id="vidBtn" aria-pressed="false">▶ 운동 영상</button></span><span class="tools"><button class="md" id="reset">빈 양식</button><button class="md" id="fill">예시값</button></span></div>
@@ -272,8 +278,8 @@ post:{who:'GS01-2611-003',wt:49.6,wsrc:'직접 측정',presp:'직접응답',grip
 lsa:[{go:1,f:4,aid:1,help:0},{go:1,f:3,aid:1,help:0},{go:1,f:2,aid:1,help:0},{go:1,f:1,aid:1,help:1},{go:0}],yubi:'딱 맞음',nrs:3,calf:33.1,ia0:1,ia1:2,ia2:0,ia3:2,ia4:1,ia5:2,ia6:2,ia7:1,ia8:1,ia9:1,pa1:4,eq0:2,eq1:2,eq2:2,eq3:2,eq4:2,vas:65,achv:[3,5],grc:3,fall:{n:0,f:[2,1,1,2,2,2,1]},fr:{fat:4,r:1,am:0,wl:0,app:0},mo:{p0:0,p1:1}}};
 EX.pre.cons={ex:1,c1:1,c2:1,c3:1,who:'본인'};EX.pre.bun=['A','B','C'];EX.post.bun=['A','B','C'];
 try{const o=document.createElement('canvas');o.width=360;o.height=120;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,360,120);g.strokeStyle='#111';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(60,80);g.bezierCurveTo(90,20,110,100,140,55);g.bezierCurveTo(160,30,170,90,200,60);g.bezierCurveTo(230,35,250,85,300,50);g.stroke();g.font='bold 15px sans-serif';g.fillStyle='#c0392b';g.fillText('예시 서명',10,20);EX.pre.cons.sig=o.toDataURL('image/png')}catch(e){}
-const ORG='GS01';
-const PEOPLE=[{id:'GS01-2611-003',nm:'김순자',birth:'1948-03-12',sex:'여성',stage:3,ses:6},{id:'GS01-2611-007',nm:'박영식',birth:'1944-09-02',sex:'남성',stage:2,ses:12},{id:'GS01-2611-009',nm:'이말순',birth:'1952-01-25',sex:'여성',stage:4,ses:12},{id:'GS01-2611-012',nm:'최정남',birth:'1946-06-30',sex:'남성',stage:3,ses:8},{id:'GS01-2611-015',nm:'정옥희',birth:'1939-11-08',sex:'여성',stage:1,ses:12},{id:'GS01-2611-018',nm:'한복례',birth:'1950-04-17',sex:'여성',stage:4,ses:3}];
+let ORG='GS01';
+let PEOPLE=[{id:'GS01-2611-003',nm:'김순자',birth:'1948-03-12',sex:'여성',stage:3,ses:6},{id:'GS01-2611-007',nm:'박영식',birth:'1944-09-02',sex:'남성',stage:2,ses:12},{id:'GS01-2611-009',nm:'이말순',birth:'1952-01-25',sex:'여성',stage:4,ses:12},{id:'GS01-2611-012',nm:'최정남',birth:'1946-06-30',sex:'남성',stage:3,ses:8},{id:'GS01-2611-015',nm:'정옥희',birth:'1939-11-08',sex:'여성',stage:1,ses:12},{id:'GS01-2611-018',nm:'한복례',birth:'1950-04-17',sex:'여성',stage:4,ses:3}];
 const ageOf=b=>{if(!b)return null;const d=new Date(b),n=new Date();let y=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))y--;return y};
 const bmiOf=(h,w)=>h>0&&w>0?Math.round(w/((h/100)**2)*10)/10:null;
 const bmiC=b=>b==null?'':b<18.5?'저체중':b<23?'정상':b<25?'비만 전 단계':b<30?'1단계 비만':'2단계 이상 비만';
@@ -370,6 +376,7 @@ const getP=(a,path)=>path.split('.').reduce((o,k)=>o==null?undefined:o[k],a);
 const selP=(a,path,arr)=>`<select data-p="${path}"><option value="">선택</option>${opt(arr,getP(a,path))}</select>`;
 const btnP=(a,path,arr)=>`<div style="display:flex;gap:6px;flex-wrap:wrap">${arr.map(o=>`<button class="md${String(getP(a,path))===String(o[0])?' on':''}" data-pb="${path}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
 let tStart=performance.now();
+let REAL=false,SES=null,LD={},PREW={},PMSG='';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let A={pre:clone(EX.pre),ses:clone(EX.ses),post:clone(EX.post)},mode='pre',i=0,stream=null,raf=0,tick=0;
 /* 평가 묶음: 기본 항목(동의·등록·FAC·기능 단계·신체구조·통증·목표)은 항상, 나머지는 선택한 묶음만 */
@@ -438,7 +445,7 @@ return sayB('"어르신, 처음 뵙겠습니다. 성함과 생년월일부터 �
 demo:(q,a)=>{a.demo=a.demo||{};const d=a.demo;d.src=d.src||[];return sayB('"생활하시는 형편을 몇 가지 여쭤볼게요. 답하기 곤란하신 건 말씀 안 하셔도 됩니다."')+howB('첫 방문에 한 번만 묻습니다. 소득은 정확한 금액 대신 구간으로 묻고, 연금과 수당을 포함합니다. 결과 해석 때 이용자 특성 보정에 쓰입니다.')+
 DEMO.map(([k,t,o])=>`<div class="kv"><div>${t}</div><select data-dm="${k}"><option value="">선택</option>${opt(o,d[k])}</select></div>`).join('')+
 `<div style="font-size:13px;margin-top:8px">의사에게 진단받은 질환 (해당 모두)</div><div class="chips">${DIS.map(x=>`<button class="md${(d.dis||[]).includes(x)?' on':''}" data-ds="${x}">${x}</button>`).join('')}</div><div class="kv"><div>하루 복용 약 종류 수</div><input id="meds" type="number" min="0" max="30" inputmode="numeric" value="${d.meds??''}"></div>`+(d.live==='독거'?`<div class="say" style="background:var(--bg-warning);color:var(--text-warning)">독거 어르신: 회기 기록에서 낙상·연락 두절 알림을 우선 표시합니다.</div>`:'')},
-who:(q,a)=>howB('담당 대상자만 보입니다. 이름으로 고르면 기록에는 등록번호로 저장됩니다.')+PEOPLE.map(p=>`<button class="op${a.who===p.id?' sel':''}" data-who="${p.id}"><span class="ppl"><span><b>${p.nm}</b> · ${ageOf(p.birth)}세 ${p.sex}</span><span style="font-size:12px;color:var(--text-muted)">${p.stage}단계 · ${p.ses}회기</span></span><small>${p.id}</small></button>`).join('')+`<button class="op" style="text-align:center;border-style:dashed">+ 새 대상자 등록 (사전평가로 이동)</button>`,
+who:(q,a)=>howB(REAL?'우리 기관에서 사전평가를 저장한 대상자만 보입니다. 이름을 고르면 저장된 사전평가를 불러옵니다.':'예시 대상자입니다. 로그인하면 시트에 저장된 우리 기관 대상자가 나옵니다.')+(REAL&&PMSG?`<div class="skipd" id="pmsg">${esc(PMSG)}</div>`:'')+PEOPLE.map(p=>`<button class="op${a.who===p.id?' sel':''}" data-who="${esc(p.id)}"${REAL&&!p.ready?' disabled style="opacity:.5"':''}><span class="ppl"><span><b>${esc(p.nm)}</b> · ${ageOf(p.birth)??'-'}세 ${esc(p.sex)}</span><span style="font-size:12px;color:var(--text-muted)">${p.stage||'-'}단계 · ${p.ses}회기${p.post?' · 사후 완료':''}</span></span><small>${esc(p.id)}${REAL&&!p.ready?' · 예전 방식 기록이라 불러올 수 없음':''}</small></button>`).join('')+`<button class="op" id="toPre" style="text-align:center;border-style:dashed">+ 새 대상자 등록 (사전평가로 이동)</button>`,
 body:(q,a)=>{const r=A.pre.reg||{},b0=bmiOf(+r.ht,+r.wt),b1=bmiOf(+r.ht,+a.wt);return howB('사전과 같은 방법(같은 체중계, 같은 출처)으로 잽니다. 키는 사전 값을 그대로 씁니다.')+
 `<div class="kv"><div>몸무게 (kg)</div><input id="pwt" type="number" step="0.1" inputmode="decimal" value="${a.wt||''}"><div>출처</div><select id="pws"><option value="">선택</option>${opt(WSRC,a.wsrc)}</select></div><div class="say" id="bOut">사전 ${r.wt||'-'} kg (BMI ${b0??'-'}) → 지금 ${a.wt||'-'} kg (BMI ${b1??'-'} ${bmiC(b1)})</div>`},
 ch:(q,a)=>sayB(q.say)+howB(q.how)+q.opts.map(o=>`<button class="op${String(a[q.id])===String(o[0])?' sel':''}" data-v="${o[0]}">${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`).join(''),
@@ -511,7 +518,7 @@ qa('[data-rg]').forEach(x=>x.oninput=()=>{r[x.dataset.rg]=x.type==='number'?+x.v
 demo:(q,a)=>{qa('[data-dm]').forEach(x=>x.oninput=()=>{a.demo[x.dataset.dm]=isNaN(+x.value)||x.value===''?x.value:+x.value;if(x.dataset.dm==='live')render()});
 qa('[data-ds]').forEach(b=>b.onclick=()=>{const v=a.demo.dis=a.demo.dis||[];const m=b.dataset.ds;v.includes(m)?v.splice(v.indexOf(m),1):v.push(m);render()});{const md=document.getElementById('meds');if(md)md.oninput=()=>a.demo.meds=md.value===''?undefined:+md.value}
 qa('[data-is]').forEach(b=>b.onclick=()=>{let v=a.demo.src;const m=b.dataset.is;if(m==='없음')v=['없음'];else{v=v.filter(x=>x!=='없음');v.includes(m)?v.splice(v.indexOf(m),1):v.push(m)}a.demo.src=v;render()})},
-who:(q,a)=>qa('[data-who]').forEach(b=>b.onclick=()=>{a.who=b.dataset.who;render()}),
+who:(q,a)=>{document.getElementById('toPre').onclick=()=>goMode('pre');qa('[data-who]').forEach(b=>b.onclick=()=>pick(b.dataset.who))},
 body:(q,a)=>{const w=document.getElementById('pwt'),s2=document.getElementById('pws');w.oninput=()=>{a.wt=+w.value;const r=A.pre.reg||{},b0=bmiOf(+r.ht,+r.wt),b1=bmiOf(+r.ht,a.wt);document.getElementById('bOut').textContent=`사전 ${r.wt||'-'} kg (BMI ${b0??'-'}) → 지금 ${a.wt||'-'} kg (BMI ${b1??'-'} ${bmiC(b1)})`};s2.oninput=()=>a.wsrc=s2.value},
 ch:(q,a)=>qa('.op[data-v]').forEach(b=>b.onclick=()=>{a[q.id]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;render()}),
 num:(q,a)=>{const n=document.getElementById('nv');n.oninput=()=>a[q.id]=n.value},
@@ -666,23 +673,49 @@ const buildPayload=()=>{const a=clone(A[mode]);const out={mode,ts:new Date().toI
 if(mode==='pre'){const r=a.reg=a.reg||{},c=a.cons||{};out.ident={'등록번호':r.id,'이름':r.nm,'생년월일':r.birth,'연락처':r.tel,'동의일시':out.ts,'개인정보 수집·이용 동의':c.c1?'동의':'미동의','민감정보 처리 동의':c.c2?'동의':'미동의','통계 활용 동의(선택)':c.c3?'동의':'미동의','서명자':c.who==='대리인'?`대리인 ${c.pnm||''} (${c.rel||''})`:'본인','서명':c.ex?'예시 (실제 서명 아님)':c.sig||''};delete a.cons;delete r.nm;delete r.birth;delete r.tel;out.id=r.id;out.stage=a.stage||stg(+a.fac,a.sit)}
 else{out.id=a.who;if(mode==='post'){out.stage=stg(+a.fac,a.sit);const p=A.pre;out.result={'등록번호':a.who,'사전 단계':p.stage||stg(+p.fac,p.sit),'사후 단계':out.stage,'전반적 변화(grc)':a.grc}}}
 if(mode!=='ses')for(const b in BF)if(!inB(a,b))for(const k of Object.keys(a))if(BF[b].test(k))delete a[k];
-out.row=flat(a);if(mode!=='ses'){delete out.row.bun;out.row['평가묶음']=bunTxt(A[mode])}
+if(mode==='pre'){const w=clone(a);delete w._t;out.raw=JSON.stringify(w)}
+out.row=flat(a);if(out.raw){out.row['원자료']=out.raw;delete out.raw}if(mode!=='ses'){delete out.row.bun;out.row['평가묶음']=bunTxt(A[mode])}
 if(mode!=='ses'){const o=doms(A[mode]);out.row['통합기능점수']=total(o);out.row['반영가중치']=cover(o);out.row['미측정영역']=missing(o).map(k=>DN[k]).join(',');out.row['SPPB추정']=inB(A[mode],'A')&&A[mode].sppbSkip&&+A[mode].fac>=3?spEst(A[mode]):'';out.row['악력추정']=inB(A[mode],'A')&&A[mode].gripSkip?GRL[grEst(A[mode])]:'';out.row['추정영역']=(o.est||[]).map(k=>DN[k]).join(',');
  if(mode==='post'){const op=doms(A.pre),cm=common([op,o]);Object.assign(out.result,{'사전 통합점수(공통영역)':total(op,cm),'사후 통합점수(공통영역)':total(o,cm),'공통 반영가중치':cover(o,cm)})}}
 return out};
 function saveBox(){const el=document.getElementById('q');const d=document.createElement('div');d.style.cssText='margin-top:16px;padding:14px 16px;background:var(--surface-1);border-radius:14px';
 const u=shUrl();d.innerHTML=`<div style="font-weight:600;margin-bottom:6px">구글 시트에 저장</div>`+(SHEET_URL?'':`<div class="how" style="margin-bottom:6px">시트 웹앱 주소(https://script.google.com/macros/s/…/exec)를 한 번 넣으면 이 기기에 기억됩니다.</div><input id="shu" style="width:100%;box-sizing:border-box;margin-bottom:6px" placeholder="웹앱 주소 붙여넣기" value="${u}">`)+`<button class="md" id="shb">${mode==='pre'?'사전평가':mode==='ses'?'회기기록':'사후평가'} 저장</button> <span id="shs" class="how"></span>`;
 el.appendChild(d);
-document.getElementById('shb').onclick=()=>{const st=document.getElementById('shs');let url=SHEET_URL;if(!url){url=(document.getElementById('shu').value||'').trim();try{localStorage.setItem('sheetUrl',url)}catch(e){}}
-if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){st.textContent='웹앱 주소 형식이 아닙니다.';return}
-logT();const p=buildPayload();if(!p.id){st.textContent='등록번호(대상자)가 없습니다.';return}
-st.textContent='저장 중…';fetch(url,{method:'POST',body:JSON.stringify(p)}).then(r=>r.json()).then(j=>{st.textContent=j.ok?`저장됨: ${j.saved.join(', ')}`:'실패: '+(j.error||'')}).catch(e=>{st.textContent='전송 실패: '+e.message})}}
+const sb=document.getElementById('shb'),st=document.getElementById('shs');
+if(!REAL){sb.disabled=true;sb.style.opacity=.4;st.innerHTML='지금은 예시 화면이라 저장되지 않습니다. <button class="md" id="shl">로그인</button>';document.getElementById('shl').onclick=()=>loginBox();return}
+if(A[mode]._saved)sb.textContent='고친 내용 다시 저장';
+sb.onclick=()=>{logT();const L=list(),k=L.findIndex(q=>!valid(q));if(k>=0){st.innerHTML=`「${L[k].title}」 응답이 비어 있습니다. <button class="md" id="shg">그 화면으로</button>`;document.getElementById('shg').onclick=()=>{i=k;render()};return}
+const p=buildPayload(),m=mode;delete p.row._saved;if(!p.id){st.textContent='등록번호(대상자)가 없습니다.';return}
+sb.disabled=true;st.textContent='저장 중…';api(p).then(j=>{sb.disabled=false;if(!j.ok){if(j.code==='login'){loginBox('로그인 시간이 지났습니다. 다시 로그인한 뒤 저장을 눌러 주세요. 입력한 내용은 그대로 있습니다.');st.textContent='';return}st.textContent='저장하지 못했습니다: '+(j.error||'');return}
+A[m]._saved=1;sb.textContent='고친 내용 다시 저장';st.innerHTML=`저장했습니다 (${j.saved.join(', ')}). <button class="md" id="shn">다음 대상자</button>`;document.getElementById('shn').onclick=()=>{blank(m);goMode(m)};loadPeople()}).catch(e=>{sb.disabled=false;st.textContent='저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 입력한 내용은 그대로 있습니다.'})}}
 const logT=()=>{const q=list()[i],a=A[mode];if(!q)return;a._t=a._t||{};a._t[q.id]=Math.round(((a._t[q.id]||0)+(performance.now()-tStart)/1000)*10)/10};
 document.getElementById('nx').onclick=()=>{const q=list()[i];logT();if(!valid(q)){document.getElementById('err').textContent=q.t==='cons'?'필수 항목 두 개에 동의하고 서명해야 다음으로 넘어갑니다. 대리인이면 성명과 관계도 적습니다.':q.t==='bun'?'묶음을 하나 이상 골라야 합니다.':'응답을 입력해야 다음으로 넘어갑니다.';return}i++;render()};
 document.getElementById('pv').onclick=()=>{logT();i--;render()};
-document.querySelectorAll('.md[data-m]').forEach(b=>b.onclick=()=>{showV(false);mode=b.dataset.m;i=0;document.querySelectorAll('.md[data-m]').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('.seg .md[data-m]').forEach(b=>b.onclick=()=>goMode(b.dataset.m));
+function goMode(m){showV(false);mode=m;i=0;if(REAL)A.pre=m==='pre'?PREW:(LD[A[m].who]||{});document.querySelectorAll('.seg .md[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===m));render();window.scrollTo(0,0)}
+function blank(m){if(m==='pre'){PREW={};A.pre=PREW}else A[m]={}}
 document.getElementById('fill').onclick=()=>{A={pre:clone(EX.pre),ses:clone(EX.ses),post:clone(EX.post)};render()};
-document.getElementById('reset').onclick=()=>{A[mode]=mode==='post'?{}:{};if(mode==='pre')A.pre={};render()};
+document.getElementById('reset').onclick=()=>{if(REAL){if(!confirm('지금 화면에 입력한 내용을 지우고 새로 시작할까요?'))return;blank(mode);goMode(mode);return}A[mode]={};render()};
+/* 로그인: 실제 대상자 불러오기 */
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const keep=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('evs')||'null');v?sessionStorage.setItem('evs',JSON.stringify(v)):sessionStorage.removeItem('evs')}catch(e){return null}};
+const api=o=>fetch(SHEET_URL,{method:'POST',body:JSON.stringify(Object.assign({token:SES&&SES.token},o))}).then(r=>r.json());
+function bar2(){const e=document.getElementById('acc');e.innerHTML=REAL?`<span><b>${esc(SES.nm)}</b> · ${esc(SES.org)}</span><button class="md" id="lo">로그아웃</button>`:'<span>예시 화면입니다. 저장되지 않습니다.</span><button class="md" id="li">로그인</button>';
+document.getElementById('fill').classList.toggle('hidden',REAL);document.getElementById('sub').textContent=REAL?'마지막 화면의 저장 버튼을 눌러야 기록됩니다. 영상은 저장하지 않습니다.':'예시값이 채워진 화면입니다. 로그인하면 빈 양식으로 실제 대상자를 평가하고 저장할 수 있습니다.';
+if(REAL)document.getElementById('lo').onclick=()=>{if(!confirm('로그아웃하면 저장하지 않은 내용은 사라집니다. 로그아웃할까요?'))return;api({action:'logout'}).catch(()=>{});keep(null);REAL=false;location.reload()};else document.getElementById('li').onclick=()=>loginBox()}
+function loginBox(msg){let d=document.getElementById('lgd');if(d)d.remove();d=document.createElement('div');d.id='lgd';d.innerHTML=`<form><div style="font-size:19px;font-weight:700">로그인</div><div class="how">${esc(msg||'평가하는 기관의 계정으로 로그인하세요.')}</div><input id="lgi" placeholder="아이디" autocomplete="username" autocapitalize="off"><input id="lgp" type="password" placeholder="비밀번호" autocomplete="current-password"><div class="err" id="lgm"></div><div style="display:flex;gap:8px"><button type="button" class="md" id="lgx" style="flex:1">닫기</button><button class="md" id="lgb" style="flex:2">로그인</button></div></form>`;
+document.body.appendChild(d);document.getElementById('lgi').focus();document.getElementById('lgx').onclick=()=>d.remove();
+d.querySelector('form').onsubmit=e=>{e.preventDefault();const m=document.getElementById('lgm'),b=document.getElementById('lgb'),id=document.getElementById('lgi').value.trim(),pw=document.getElementById('lgp').value;if(!id||!pw){m.textContent='아이디와 비밀번호를 입력하세요.';return}
+b.disabled=true;m.textContent='확인 중…';api({action:'login',app:'eval',id,pw}).then(j=>{b.disabled=false;if(!j.ok){m.textContent=j.error||'로그인하지 못했습니다.';return}
+if(!['총괄관리자','기관관리자','제공인력'].includes(j.role)){m.textContent='평가 기록을 다룰 권한이 없는 계정입니다.';return}
+if(j.mustChange){m.textContent='첫 로그인입니다. 관리 화면에서 비밀번호를 먼저 바꿔 주세요.';return}
+d.remove();enter(j)}).catch(()=>{b.disabled=false;m.textContent='연결하지 못했습니다. 인터넷을 확인해 주세요.'})}}
+function enter(s){const again=REAL&&SES&&SES.id===s.id;SES=s;keep(s);ORG=/^[A-Z]{2}\d{2}$/.test(s.org)?s.org:'TEST';REAL=true;if(!again){PEOPLE=[];LD={};PREW={};A={pre:PREW,ses:{},post:{}};goMode('pre')}bar2();loadPeople()}
+function loadPeople(){PMSG='대상자를 불러오는 중…';api({action:'people'}).then(j=>{if(j.ok){PEOPLE=j.people;PMSG=PEOPLE.length?'':'아직 저장된 사전평가가 없습니다. 새 대상자를 등록해 주세요.'}else if(j.code==='login'){PMSG='';loginBox('로그인 시간이 지났습니다. 다시 로그인해 주세요. 입력한 내용은 그대로 있습니다.')}else PMSG=/알 수 없는 구분/.test(j.error||'')?'시트 스크립트가 아직 예전 버전입니다. 새 버전으로 배포해야 대상자를 불러올 수 있습니다.':'불러오지 못했습니다: '+j.error}).catch(()=>{PMSG='대상자를 불러오지 못했습니다. 인터넷을 확인해 주세요.'}).then(()=>{const q=list()[i];if(q&&q.t==='who')render()})}
+function pick(id){const m=mode,a=A[m];if(!REAL){a.who=id;render();return}
+const done=()=>{if(mode!==m)return;if(a.who&&a.who!==id)A[m]={};const b=A[m];b.who=id;A.pre=LD[id];if(m==='ses')b.sn=((PEOPLE.find(p=>p.id===id)||{}).ses||0)+1;PMSG='';render()};
+PMSG='사전평가를 불러오는 중…';render();api({action:'pre',id}).then(j=>{if(!j.ok){if(j.code==='login')loginBox('로그인 시간이 지났습니다. 다시 로그인해 주세요.');PMSG=j.error;render();return}j.pre.reg.nm=String(j.pre.reg.nm||'').replace(/[<>&"]/g,'');LD[id]=j.pre;done()}).catch(()=>{PMSG='사전평가를 불러오지 못했습니다. 다시 눌러 주세요.';render()})}
+window.addEventListener('beforeunload',e=>{if(REAL&&['ses','post'].some(m=>A[m].who&&!A[m]._saved)||REAL&&PREW.cons&&!PREW._saved){e.preventDefault();e.returnValue=''}});
 
 let vSt=1;
 const VDESC=['주로 누워서 지내시는 분과 보호자','앉을 수는 있으나 걷기 어려운 분','잡거나 도움을 받으면 걸을 수 있는 분','집 안에서는 혼자 걸으시는 분','계단과 바깥길도 혼자 다니시는 분'];
@@ -691,7 +724,8 @@ p.innerHTML=`<div style="font-size:17px;font-weight:700;margin-bottom:4px">운�
 p.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{vSt=+b.dataset.vs;vRender()})};
 const showV=on=>{const vb=document.getElementById('vidBtn');vb.classList.toggle('on',on);vb.setAttribute('aria-pressed',on);document.getElementById('vpanel').classList.toggle('hidden',!on);document.getElementById('q').parentElement.classList.toggle('hidden',on);document.getElementById('bar').parentElement.classList.toggle('hidden',on);document.querySelector('.tools').style.visibility=on?'hidden':'';if(on){document.querySelectorAll('.md[data-m]').forEach(x=>x.classList.remove('on'));vRender()}else{const p=document.getElementById('vpanel');p.innerHTML=''}};
 document.getElementById('vidBtn').onclick=()=>{const on=!document.getElementById('vidBtn').classList.contains('on');showV(on);if(!on)document.querySelector(`.md[data-m="${mode}"]`).classList.add('on')};
-document.querySelector('.md[data-m="pre"]').classList.add('on');render();
+document.querySelector('.md[data-m="pre"]').classList.add('on');bar2();render();
+{const s=keep();if(s&&s.token){SES=s;api({action:'whoami'}).then(j=>{if(j.ok)enter(Object.assign(s,j));else{keep(null);SES=null}}).catch(()=>{SES=null})}}
 </script>
 
 </div></body></html>
