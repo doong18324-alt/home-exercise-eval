@@ -94,7 +94,7 @@ table td:first-child,table th:first-child{white-space:nowrap;word-break:keep-all
 </style>
 </head>
 <body>
-<div id="login" class="hidden"><div class="lg"><h1>방문맞춤운동 평가 시스템</h1><p class="note">총괄관리자 · 발주기관 · 연구원 · 기관관리자 전용입니다. 제공인력은 평가 앱을, 이용자·보호자는 열람코드를 사용합니다.</p><div id="lgform"></div><div id="lgmsg" class="lgmsg"></div></div></div>
+<div id="login" class="hidden"><div class="lg"><h1>방문맞춤운동 평가 시스템</h1><p class="note">관리자와 기관 계정으로 들어옵니다. 어르신 평가와 저장은 <a href="./">평가 앱</a>에서 합니다.</p><div id="lgform"></div><div id="lgmsg" class="lgmsg"></div></div></div>
 <header class="hidden" id="hdr">
 <h1>방문맞춤운동 평가 시스템: 구조와 권한</h1>
 <div class="tabs" id="tabs">
@@ -115,14 +115,14 @@ const ORGS=[
  {c:'NG01',n:'남구 E센터',users:13,staff:2,proc:76,imp:38,adjImp:44,miss:6}
 ];
 const ACCTS=[
- {id:'admin',nm:'김현중',role:'총괄관리자',org:'연구책임',scope:'전체',st:'사용'},
- {id:'gsso',nm:'사회서비스원 담당',role:'발주기관',org:'광주사회서비스원',scope:'전체 집계',st:'사용'},
- {id:'res',nm:'연구원 1',role:'연구원',org:'NMS Lab',scope:'가명 원자료',st:'사용'},
+ {id:'admin',nm:'김현중',role:'총괄관리자',org:'연구책임',scope:'모든 기관 (이름 비공개), 계정 관리',st:'사용'},
+ {id:'gsso',nm:'사회서비스원 담당',role:'발주기관',org:'광주사회서비스원',scope:'모든 기관 (이름 비공개)',st:'사용'},
+ {id:'res',nm:'연구원 1',role:'연구원',org:'NMS Lab',scope:'모든 기관 (이름 비공개)',st:'사용'},
  {id:'gs01',nm:'A복지관 팀장',role:'기관관리자',org:'GS01',scope:'GS01',st:'사용'},
  {id:'bk01',nm:'B센터 팀장',role:'기관관리자',org:'BK01',scope:'BK01',st:'사용'},
- {id:'gs01-p03',nm:'제공인력 3',role:'제공인력',org:'GS01',scope:'배정 6명',st:'사용'},
- {id:'gs01-p04',nm:'제공인력 4',role:'제공인력',org:'GS01',scope:'배정 5명',st:'승인 대기'},
- {id:'GS01-2611-003',nm:'이용자',role:'이용자·보호자',org:'GS01',scope:'본인 1명',st:'사용(열람코드)'}
+ {id:'gs01-p03',nm:'제공인력 3',role:'제공인력',org:'GS01',scope:'GS01',st:'사용'},
+ {id:'gs01-p04',nm:'제공인력 4',role:'제공인력',org:'GS01',scope:'GS01',st:'중지'},
+ {id:'GS01-2611-003',nm:'이용자',role:'이용자·보호자',org:'GS01',scope:'본인 1명',st:'사용(등록번호·생년월일)'}
 ];
 const NM={'GS01-2611-003':'김순자 · 78세 여','GS01-2611-007':'박영식 · 82세 남','GS01-2611-009':'이말순 · 74세 여','GS01-2611-012':'최정남 · 80세 남','GS01-2611-015':'정옥희 · 87세 여','GS01-2611-018':'한복례 · 76세 여'};
 const PD=[[[-15,5,-14,-4,-42,4,-3,-3],[2,12,-7,2,-42,21,13,12]],[[-30,-15,-22,-10,-50,-6,-10,-10],[-28,-13,-20,-9,-50,-4,-10,-8]],[[18,16,22,8,38,14,16,12],[26,22,30,12,38,18,18,16]],[[-12,-4,-8,-2,-10,-8,-6,-4],[-14,-6,-10,-2,-10,-10,-8,-6]],[[-44,-40,-28,-26,-30,-18,-10,-20],[-38,-30,-24,-22,-30,-14,-8,-16]],[[10,8,12,6,20,6,4,6],null]];
@@ -135,7 +135,8 @@ const MY=[ // 제공인력 gs01-p03 담당 이용자
  {id:'GS01-2611-015',st:'Ⅰ→Ⅱ',ses:12,al:['보호자 참여 권장'],cond:[2,2,3,2,3,3,3,3,3,3,4,3],fol:[2,2,2,3,3,3,3,3,3,3,4,4],ctx:[1,1,2,2,2,2,2,2,3,2,2,2]},
  {id:'GS01-2611-018',st:'사전만',ses:3,al:['사후평가 예정 3주'],cond:[3,4,3],fol:[3,3,4],ctx:[3,3,3]}
 ];
-const ROLES=['총괄관리자','발주기관','연구원','기관관리자','제공인력','이용자·보호자'];
+const ROLES=['관리자','기관','이용자·보호자'];
+const GR={'총괄관리자':'관리자','발주기관':'관리자','연구원':'관리자','기관관리자':'기관','제공인력':'기관','이용자·보호자':'이용자·보호자'};
 
 /* ---------- 그림 도우미 ---------- */
 function hbar(items,max,unit,ref){ // [{l,v,c}]
@@ -193,7 +194,7 @@ const leg=a=>`<div class="legend">${a.map(x=>`<span><i style="background:${x[1]}
 function arch(){
  const box=(x,y,w,h,t,s,fill,stroke,tc)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill||'#fff'}" stroke="${stroke||'#9aa3af'}"/><text x="${x+w/2}" y="${y+(s?h/2-3:h/2+5)}" font-size="14" font-weight="600" text-anchor="middle" fill="${tc||'#1d2330'}">${t}</text>${s?`<text x="${x+w/2}" y="${y+h/2+15}" font-size="11.5" text-anchor="middle" fill="${tc?'#c9cfd8':'#5d6675'}">${s}</text>`:''}`;
  const ar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5d6675" stroke-width="1.6" marker-end="url(#a)"/>`;
- let s=`<svg viewBox="0 0 900 600" width="100%"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5d6675"/></marker></defs>`;
+ let s=`<svg viewBox="0 0 900 460" width="100%"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5d6675"/></marker></defs>`;
  // 입력
  s+=`<text x="20" y="22" font-size="13" font-weight="700" fill="#2f5bd3">입력</text>`;
  s+=box(20,32,200,60,'평가 웹앱 (휴대폰)','사전 · 회기 · 사후 입력','#e8eefc','#2f5bd3');
@@ -208,61 +209,50 @@ function arch(){
  const sh=['식별정보 (이름·생년월일·연락처)','사전평가 (등록번호)','회기기록 (등록번호)','사후평가 (등록번호)','결과 (자동 판정)'];
  sh.forEach((t,i)=>s+=box(580,32+i*40,300,32,t,'','#f8f9fb','#c9cfd8'));
  s+=box(580,240,300,34,'계정 · 권한 · 접근기록','','#fbe9e7','#c0392b');
- s+=`<text x="730" y="292" font-size="11" text-anchor="middle" fill="#c0392b">식별정보는 별도 파일로 분리, 등록번호로만 연결</text>`;
- // 관리자
- s+=box(300,140,200,70,'총괄관리자 (admin)','계정 발급 · 권한 변경 · 기준값','#1d2330','#1d2330','#fff');
- s+=ar(400,140,400,95);s+=`<line x1="500" y1="175" x2="578" y2="257" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a)"/>`;
- // 출력
- s+=`<text x="20" y="312" font-size="13" font-weight="700" fill="#2f5bd3">출력: 아이디마다 볼 수 있는 범위가 다름</text><line x1="730" y1="300" x2="730" y2="328" stroke="#9aa3af" stroke-width="1.3"/><line x1="102" y1="328" x2="806" y2="328" stroke="#9aa3af" stroke-width="1.3"/>`;
- const out=[['발주기관','전체 집계 · 기관 비교'],['연구원','가명 원자료 · 코드북'],['기관관리자','자기 기관만'],['제공인력','배정 이용자만'],['이용자·보호자','본인 결과지만']];
- out.forEach((o,i)=>{const x=20+i*176;s+=box(x,350,164,62,o[0],o[1],'#fff','#2f5bd3');s+=`<line x1="${x+82}" y1="328" x2="${x+82}" y2="346" stroke="#9aa3af" stroke-width="1.3" marker-end="url(#a)"/>`});
- // 범위 피라미드
- s+=`<text x="20" y="450" font-size="13" font-weight="700" fill="#2f5bd3">데이터 범위 (위로 갈수록 넓음)</text>`;
- const lv=[['총괄관리자: 모든 데이터 + 설정',860,'#1d2330','#fff'],['발주기관 · 연구원: 전체 (개인 식별 불가 형태)',700,'#2f5bd3','#fff'],['기관관리자: 자기 기관',540,'#6f8fe0','#fff'],['제공인력: 배정 이용자',380,'#c9d6f6','#1d2330'],['이용자: 본인',220,'#e8eefc','#1d2330']];
- lv.forEach((l,i)=>{const w=l[1],x=450-w/2,y=462+i*27;s+=`<rect x="${x}" y="${y}" width="${w}" height="24" rx="5" fill="${l[2]}"/><text x="450" y="${y+16}" font-size="12.5" text-anchor="middle" fill="${l[3]}">${l[0]}</text>`});
+ s+=`<text x="730" y="292" font-size="11" text-anchor="middle" fill="#c0392b">식별정보는 별도 탭으로 분리, 등록번호로만 연결</text>`;
+ s+=`<text x="20" y="330" font-size="13" font-weight="700" fill="#2f5bd3">쓰는 사람: 3개 분류</text><line x1="400" y1="95" x2="400" y2="346" stroke="#9aa3af" stroke-width="1.3"/><line x1="160" y1="346" x2="740" y2="346" stroke="#9aa3af" stroke-width="1.3"/>`;
+ [['① 관리자','모든 기관 평가 · 비교 (이름 비공개)','#1d2330','#fff'],['② 기관','우리 기관 어르신 등록 · 평가','#2f5bd3','#fff'],['③ 이용자·보호자','본인 결과 · 영상 · 집에서 설문','#e8eefc','#1d2330']].forEach((o,i)=>{const x=20+i*290;s+=box(x,372,280,74,o[0],'',o[2],o[2],o[3]);s=s.replace(new RegExp('(<text x="'+(x+140)+'" y=")'+(372+42)+'("[^>]*>'+o[0]+'</text>)'),'$1'+(372+32)+'$2');s+=`<text x="${x+140}" y="${372+54}" font-size="12" text-anchor="middle" fill="${o[3]}">${o[1]}</text><line x1="${x+140}" y1="346" x2="${x+140}" y2="368" stroke="#9aa3af" stroke-width="1.3" marker-end="url(#a)"/>`});
  s+='</svg>';
  return `<div class="card"><h2>시스템 구조</h2><div class="scroll">${s}</div></div>
  <div class="card"><h2>관리 원칙</h2><table>
  <tr><th>항목</th><th>방식</th></tr>
- <tr><td>계정 발급</td><td>총괄관리자만 생성. 기관관리자는 소속 제공인력 추가를 <b>요청</b>만 하고, 총괄관리자가 승인</td></tr>
- <tr><td>권한 범위</td><td>역할 + 소속 기관 + 배정 이용자로 자동 제한. 서버가 매 요청마다 검사</td></tr>
- <tr><td>개인 식별</td><td>식별정보 저장소의 관리 권한은 광주사회서비스원(gsso)에 있으며, 총괄관리자와 연구원 계정은 식별정보를 볼 수 없음(IRB 계획서와 일치). 제공인력이 이름으로 등록하면 등록번호가 자동 발급됨. 이름·생년월일·연락처는 「식별정보」 파일에만, 평가 기록은 등록번호로만 저장. 연구원·발주기관은 식별정보를 볼 수 없음</td></tr>
- <tr><td>원자료 반출</td><td>총괄관리자와 연구원만 가능. 반출 시 기록이 자동으로 남음</td></tr>
- <tr><td>기준값·문항 변경</td><td>총괄관리자만. 변경 시 버전 번호를 붙여 이전 자료와 구분</td></tr>
- <tr><td>접근 기록</td><td>누가, 언제, 어떤 화면·자료를 봤는지 전부 기록. 총괄관리자만 열람</td></tr>
+ <tr><td>계정 발급</td><td>총괄 계정(admin)이 평가 앱의 「계정 관리」에서 추가, 중지, 비밀번호 초기화</td></tr>
+ <tr><td>권한 범위</td><td>분류와 기관 코드로 자동 제한. 서버가 매 요청마다 검사</td></tr>
+ <tr><td>개인 식별</td><td>이름으로 등록하면 등록번호가 자동 발급됨. 이름·생년월일·연락처·서명은 「식별정보」 탭에만, 평가 기록은 등록번호로만 저장. 관리자 계정은 직접 등록한 분 외에는 이름을 볼 수 없음</td></tr>
+ <tr><td>원자료 반출</td><td>구글 시트 소유자만 가능</td></tr>
+ <tr><td>기준값·문항 변경</td><td>연구팀만. 이전 자료와 섞이지 않게 구분해 기록</td></tr>
+ <tr><td>접근 기록</td><td>로그인, 대상자 조회, 계정 변경을 「접근기록」 탭에 기록</td></tr>
  </table></div>`;
 }
 
 /* ---------- ② 권한표 ---------- */
 function perm(){
  const P=[
- ['평가 입력 (사전·회기·사후)','n','n','n','n','y','n'],
- ['이름·연락처 (식별정보) 열람','n','y','n','p','p','p'],
- ['입력 수정','y','n','n','p','p','n'],
- ['개인 결과지 열람','y','n','n','p','p','y'],
- ['회기 궤적 · 알림','y','n','n','p','p','n'],
- ['기관 대시보드','y','y','n','p','n','n'],
- ['사업 전체 대시보드 (기관 비교)','y','y','y','n','n','n'],
- ['가명 원자료 내려받기','y','n','y','n','n','n'],
- ['계정 발급 · 권한 변경','y','n','n','p','n','n'],
- ['기준값 · 문항 버전 설정','y','n','n','n','n','n'],
- ['접근 기록 열람','y','n','n','n','n','n']];
+ ['대상자 등록 · 동의 · 서명','y','y','n'],
+ ['평가 (사전 · 회기 · 사후)','y','y','n'],
+ ['집에서 답하는 설문','n','n','y'],
+ ['대상자 목록과 결과','p','p','p'],
+ ['이름 보기','p','y','y'],
+ ['운동 영상','y','y','y'],
+ ['기관 비교 · 전체 통계','y','n','n'],
+ ['계정 추가 · 중지 · 비밀번호 초기화','p','n','n'],
+ ['본인 비밀번호 바꾸기','y','y','n']];
  const sym={y:'<span class="y">●</span>',p:'<span class="p">◐</span>',n:'<span class="n">–</span>'};
- const memo=['','','','자기 기관만 / 입력 후 7일 이내 수정','배정 이용자만 / 입력 후 7일 이내 수정','본인만'];
+ const memo=['모든 기관을 보되 직접 등록한 분만 이름이 나옴 / 계정 관리는 admin만','같은 기관 코드의 대상자만','본인 것만'];
  return `<div class="card"><h2>역할별 권한</h2><div class="scroll"><table>
  <tr><th>기능</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr>
  ${P.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td style="text-align:center">${sym[v]}</td>`).join('')}</tr>`).join('')}
- </table></div><p class="note">● 전체 가능 &nbsp; ◐ 범위 제한 &nbsp; – 불가. 기관관리자의 계정 권한은 소속 제공인력 추가 요청만 가능합니다.</p>
+ </table></div><p class="note">● 전체 가능 &nbsp; ◐ 범위 제한 &nbsp; – 불가.</p>
  <h3>범위 제한 내용</h3><table>${ROLES.map((r,i)=>memo[i]?`<tr><td>${r}</td><td>${memo[i]}</td></tr>`:'').join('')}</table></div>
- <div class="card"><h2>예시 계정</h2><div class="scroll"><table><tr><th>아이디</th><th>역할</th><th>소속</th><th>볼 수 있는 범위</th></tr>
- ${ACCTS.map(a=>`<tr><td>${a.id}</td><td>${a.role}</td><td>${a.org}</td><td>${a.scope}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>예시 계정</h2><div class="scroll"><table><tr><th>아이디</th><th>분류</th><th>소속</th><th>볼 수 있는 범위</th></tr>
+ ${ACCTS.map(a=>`<tr><td>${a.id}</td><td>${GR[a.role]}</td><td>${a.org}</td><td>${a.scope}</td></tr>`).join('')}</table></div>
  <p class="note">③ 아이디별 화면 탭에서 각 아이디로 로그인했을 때의 화면을 볼 수 있습니다.</p></div>`;
 }
 
 /* ---------- ③ 아이디별 화면 ---------- */
 let cur='admin',adminTab='grp',selU=0;
 function view(){
- const opts=ACCTS.filter(a=>a.id!=='bk01'&&a.id!=='gs01-p04').map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${a.id} · ${a.role}</option>`).join('');
+ const opts=ACCTS.filter(a=>a.id!=='bk01'&&a.id!=='gs01-p04').map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${a.id} · ${GR[a.role]}</option>`).join('');
  return `<div class="idbar"><b>로그인 아이디</b><select id="idsel">${opts}</select></div><div id="scr">${screen()}</div>`;
 }
 function screen(){
@@ -274,16 +264,16 @@ function screen(){
  if(a.role=='제공인력')return phone('내 이용자',a,provider());
  return phone('나의 운동 결과',a,userSheet());
 }
-const wide=(t,a,b)=>`<div class="wide"><div class="bar"><span>${t}</span><span>${a.id} (${a.role})</span></div><div class="body">${b}</div></div>`;
+const wide=(t,a,b)=>`<div class="wide"><div class="bar"><span>${t}</span><span>${a.id} (${GR[a.role]})</span></div><div class="body">${b}</div></div>`;
 const phone=(t,a,b)=>`<div class="phone"><div class="bar"><span>${t}</span><span>${a.id}</span></div><div class="body">${b}</div></div>`;
 
 function admin(){
- const k=`<div class="kpis"><div class="kpi"><b>5</b><span>기관</span></div><div class="kpi"><b>14</b><span>제공인력</span></div><div class="kpi"><b>78</b><span>이용자</span></div><div class="kpi"><b>1,236</b><span>회기 기록</span></div><div class="kpi"><b style="color:var(--warn)">1</b><span>승인 대기 계정</span></div></div>`;
+ const k=`<div class="kpis"><div class="kpi"><b>5</b><span>기관</span></div><div class="kpi"><b>14</b><span>제공인력</span></div><div class="kpi"><b>78</b><span>이용자</span></div><div class="kpi"><b>1,236</b><span>회기 기록</span></div><div class="kpi"><b style="color:var(--warn)">1</b><span>중지된 계정</span></div></div>`;
  const tb=[['grp','그룹 비교'],['acct','계정 관리'],['role','권한 설정'],['th','기준값'],['log','접근 기록'],['exp','자료 내보내기'],['all','전체 화면 보기']];
  const nav=`<div class="tabs" style="margin:12px 0">${tb.map(t=>`<button data-a="${t[0]}" class="${adminTab==t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
  let b='';
  if(adminTab=='acct')b=`<div class="card"><h2>계정 관리 <button class="btn f" style="float:right">+ 계정 발급</button></h2><div class="scroll"><table><tr><th>아이디</th><th>역할</th><th>소속</th><th>범위</th><th>상태</th><th></th></tr>
- ${ACCTS.map(a=>`<tr><td>${a.id}</td><td>${a.role}</td><td>${a.org}</td><td>${a.scope}</td><td>${a.st=='승인 대기'?'<span class="tag t-warn">승인 대기</span>':'<span class="tag t-ok">'+a.st+'</span>'}</td><td>${a.st=='승인 대기'?'<button class="btn f">승인</button> <button class="btn">거절</button>':(a.role=='총괄관리자'?'':'<button class="btn">권한 변경</button> <button class="btn">중지</button>')}</td></tr>`).join('')}</table></div>
+ ${ACCTS.map(a=>`<tr><td>${a.id}</td><td>${GR[a.role]}</td><td>${a.org}</td><td>${a.scope}</td><td>${a.st=='중지'?'<span class="tag t-warn">중지</span>':'<span class="tag t-ok">'+a.st+'</span>'}</td><td>${a.st=='중지'?'<button class="btn f">승인</button> <button class="btn">거절</button>':(a.role=='총괄관리자'?'':'<button class="btn">권한 변경</button> <button class="btn">중지</button>')}</td></tr>`).join('')}</table></div>
  <p class="note">gs01-p04는 A복지관 팀장이 요청한 계정입니다. 승인해야 사용할 수 있습니다.</p></div>`;
  if(adminTab=='grp')b=`<div class="card"><h2>그룹별 통합기능점수 비교</h2>${groupRadar()}</div>`;
  if(adminTab=='role')b=`<div class="card"><h2>권한 설정</h2><p class="note">역할별 기본 권한을 켜고 끕니다. 바꾸면 해당 역할 전체 계정에 바로 반영됩니다.</p>${perm().split('<div class="card"><h2>예시 계정')[0].replace('<div class="card"><h2>역할별 권한</h2>','').replace(/<\/div>$/,'')}
@@ -312,7 +302,7 @@ function admin(){
  <tr><td>사회서비스원 제출용 집계</td><td>XLSX</td><td><button class="btn">내려받기</button></td></tr></table>
  <p class="note">내려받기는 모두 접근 기록에 남습니다.</p></div>`;
  if(adminTab=='all')b=`<div class="card"><h2>전체 화면 보기</h2><p>총괄관리자는 아래 아이디의 화면 구성을 미리 볼 수 있습니다. 미리보기의 이름은 예시이며, 실제 운영에서 총괄관리자 계정에는 이름 대신 등록번호만 표시됩니다.</p>
- ${ACCTS.filter(a=>a.role!='총괄관리자'&&a.st!='승인 대기'&&a.id!='bk01').map(a=>`<button class="btn" data-go="${a.id}" style="margin:3px">${a.id} 화면</button>`).join('')}</div>`;
+ ${ACCTS.filter(a=>a.role!='총괄관리자'&&a.st!='중지'&&a.id!='bk01').map(a=>`<button class="btn" data-go="${a.id}" style="margin:3px">${a.id} 화면</button>`).join('')}</div>`;
  return k+nav+b;
 }
 
@@ -342,9 +332,9 @@ function research(){
 }
 
 function orgmgr(){
- const staff=[['제공인력 1',5,100,0],['제공인력 2',5,95,0],['제공인력 3',6,92,1],['제공인력 4 (승인 대기)',4,0,0]];
+ const staff=[['제공인력 1',5,100,0],['제공인력 2',5,95,0],['제공인력 3',6,92,1],['제공인력 4 (중지)',4,0,0]];
  return `<div class="kpis"><div class="kpi"><b>20</b><span>이용자</span></div><div class="kpi"><b>64%</b><span>기능 개선 (보정)</span></div><div class="kpi"><b>94%</b><span>평가 이행률</span></div><div class="kpi"><b style="color:var(--bad)">3</b><span>확인 필요 알림</span></div></div>
- <div class="row" style="margin-top:12px"><div class="card"><h2>제공인력별 현황</h2><table><tr><th>제공인력</th><th>담당</th><th>이행률</th><th>미입력</th></tr>${staff.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}명</td><td>${s[2]}%</td><td>${s[3]?'<span class="tag t-warn">'+s[3]+'건</span>':'-'}</td></tr>`).join('')}</table><button class="btn" style="margin-top:8px">+ 제공인력 추가 요청</button><p class="note">요청하면 총괄관리자가 승인한 뒤 계정이 열립니다.</p></div>
+ <div class="row" style="margin-top:12px"><div class="card"><h2>제공인력별 현황</h2><table><tr><th>제공인력</th><th>담당</th><th>이행률</th><th>미입력</th></tr>${staff.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}명</td><td>${s[2]}%</td><td>${s[3]?'<span class="tag t-warn">'+s[3]+'건</span>':'-'}</td></tr>`).join('')}</table><button class="btn" style="margin-top:8px">계정 추가는 관리자에게 요청</button><p class="note">요청하면 총괄관리자가 승인한 뒤 계정이 열립니다.</p></div>
  <div class="card"><h2>우리 기관 vs 전체 (사후, 보정)</h2>${(()=>{const sets=[{n:'전체',c:'#8e8e93',f:0.08,o:mk(BASE,[6,6,6,6,6,6,6,6])},{n:'A복지관',c:'#007aff',f:0.2,o:mk(BASE,[10,9,12,7,6,8,7,8])}];return radarSVG(sets,280)+radarLeg(sets)})()}</div>
  <div class="card"><h2>우리 기관 결과 분포</h2>${hbar([{l:'개선',v:12,c:'#1f8a4c'},{l:'유지',v:6,c:'#9aa3af'},{l:'악화',v:1,c:'#c0392b'},{l:'사후 전',v:1,c:'#c9d6f6'}],20,'명')}</div></div>
  <div class="card"><h2>이용자 목록</h2><table><tr><th>이름 (등록번호)</th><th>담당</th><th>표현형</th><th>알림</th></tr>${MY.map(u=>`<tr><td>${NM[u.id]}<br><span class="note">${u.id}</span></td><td>제공인력 3</td><td>${u.st}</td><td>${u.al.length?u.al.map(x=>'<span class="tag t-warn">'+x+'</span>').join(' '):'-'}</td></tr>`).join('')}<tr><td colspan="4" class="note">… 외 14명</td></tr></table></div>
@@ -360,7 +350,7 @@ function provider(){
  ${u.al.length?u.al.map(x=>`<div class="lock" style="border-color:var(--warn);color:var(--warn);background:var(--warn2)">${x}</div>`).join(''):'<p class="note">알림 없음</p>'}
  </div><div class="card"><h2>${NM[u.id].split(' · ')[0]} 님 통합기능점수</h2><div style="margin-bottom:6px">${(PT[selU]||[]).map(t=>`<span class="tag t-warn">${t}</span>`).join(' ')||'<span class="note">꼬리표 없음</span>'}</div>${(()=>{const d=PD[selU];const sets=[{n:'사전',c:'#8e8e93',f:0.1,o:mk(BASE,d[0])},...(d[1]?[{n:'사후',c:'#007aff',f:0.22,o:mk(BASE,d[1])}]:[])];return radarSVG(sets,300)+radarLeg(sets)})()}
  <div style="margin-top:10px"><button class="btn f">회기 입력</button> <button class="btn">결과지 보기</button></div></div>
- <div class="lock">배정된 6명만 보입니다. 다른 제공인력의 이용자나 다른 기관 자료는 보이지 않습니다.</div>`;
+ <div class="lock">우리 기관 이용자만 보입니다. 다른 기관 자료는 보이지 않습니다.</div>`;
 }
 
 function userSheet(){
@@ -411,7 +401,7 @@ function enter(){document.getElementById('login').classList.add('hidden');['hdr'
  document.querySelector('#hdr h1').textContent=isAdmin?'방문맞춤운동 평가 시스템: 구조와 권한':'방문맞춤운동 평가 시스템';
  document.getElementById('tabs').classList.toggle('hidden',!isAdmin);
  let w=document.getElementById('who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.getElementById('hdr').appendChild(w)}
- w.innerHTML=`<span>${esc(SES.nm)} · ${esc(SES.id)} (${esc(SES.role)})</span><button id="lo">로그아웃</button>`;
+ w.innerHTML=`<span>${esc(SES.nm)} · ${esc(SES.id)} (${esc(GR[SES.role]||SES.role)})</span><button id="lo">로그아웃</button>`;
  document.getElementById('lo').onclick=()=>{api({action:'logout',token:SES.token}).catch(()=>{});showLogin('로그아웃했습니다.')};
  if(isAdmin){tab='arch';cur='admin'}else{tab='view';const a=ACCTS.find(x=>x.id===SES.id)||ACCTS.find(x=>x.role===SES.role);cur=a?a.id:cur}
  render()}

@@ -4,7 +4,9 @@ const ID_SPREADSHEET_ID = '';
 
 const TABS = { pre: '사전평가', ses: '회기기록', post: '사후평가' };
 const LOGIN_ROLES = ['총괄관리자', '발주기관', '연구원', '기관관리자'];
-const EVAL_ROLES = ['총괄관리자', '기관관리자', '제공인력'];
+// 역할 6가지를 3개 분류로 묶습니다. 「계정」 탭의 역할 칸은 예전 그대로 둡니다.
+const GROUP = { '총괄관리자': '관리자', '발주기관': '관리자', '연구원': '관리자', '기관관리자': '기관', '제공인력': '기관' };
+const EVAL_ROLES = Object.keys(GROUP);
 const ACC_HEAD = ['아이디', '이름', '역할', '소속', '초기비밀번호', '비밀번호해시', '솔트', '상태', '최근로그인'];
 const SESSION_SEC = 6 * 60 * 60;
 
@@ -37,7 +39,7 @@ function addStaff() {
 }
 
 function doGet() {
-  return out_({ ok: true, msg: '연결됨', ver: 2 });
+  return out_({ ok: true, msg: '연결됨', ver: 3 });
 }
 
 function doPost(e) {
@@ -50,6 +52,10 @@ function doPost(e) {
     if (d.action === 'changepw') return out_(changePw_(d));
     if (d.action === 'people') return out_(people_(d));
     if (d.action === 'pre') return out_(pre_(d));
+    if (d.action === 'userlogin') return out_(userLogin_(d));
+    if (d.action === 'userinfo') return out_(userInfo_(d));
+    if (d.action === 'selfsave') return out_(selfSave_(d));
+    if (['accounts', 'addacc', 'resetpw', 'accstate'].indexOf(d.action) >= 0) return out_(accounts_(d));
     return out_(save_(d));
   } catch (err) {
     return out_({ ok: false, error: String(err.message || err) });
@@ -61,11 +67,25 @@ function evalUser_(d) {
   const s = session_(d.token);
   if (!s) return { err: { ok: false, code: 'login', error: '로그인이 필요합니다.' } };
   if (EVAL_ROLES.indexOf(s.role) < 0) return { err: { ok: false, error: '평가 기록을 다룰 권한이 없는 계정입니다.' } };
+  const acc = findAcc_(s.id);
+  if (!acc || acc.v['상태'] !== '사용') return { err: { ok: false, code: 'login', error: '사용이 중지된 계정입니다.' } };
   return { s: s };
 }
 
 function inOrg_(s, id) {
-  return s.role === '총괄관리자' || String(id).indexOf(s.org + '-') === 0;
+  return GROUP[s.role] === '관리자' || String(id).indexOf(s.org + '-') === 0;
+}
+
+// 관리자 분류는 직접 등록한 대상자 외에는 이름과 생년월일을 볼 수 없습니다.
+function canName_(s, owner) {
+  return GROUP[s.role] !== '관리자' || (owner && owner === s.id);
+}
+
+function age_(b) {
+  const t = ymd_(b).split('-').map(Number);
+  if (t.length < 3 || !t[0]) return '';
+  const n = ymd_(new Date()).split('-').map(Number);
+  return n[0] - t[0] - ((n[1] < t[1] || (n[1] === t[1] && n[2] < t[2])) ? 1 : 0);
 }
 
 function rows_(ss, name) {
@@ -86,7 +106,8 @@ function ymd_(v) {
 function people_(d) {
   const u = evalUser_(d);
   if (u.err) return u.err;
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), m = {}, n = {}, post = {}, idn = {};
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), m = {}, n = {}, post = {}, idn = {}, own = {}, self = {};
+  rows_(ss, '자가응답').forEach(r => { const k = String(r['등록번호']); self[k] = (self[k] || 0) + 1; });
   rows_(ss, TABS.ses).forEach(r => { const k = String(r['등록번호']); n[k] = Math.max(n[k] || 0, +r['sn'] || 0); });
   rows_(ss, TABS.post).forEach(r => post[String(r['등록번호'])] = 1);
   rows_(idBook_(), '식별정보').forEach(r => idn[String(r['등록번호'])] = r);
@@ -94,7 +115,9 @@ function people_(d) {
     const k = String(r['등록번호']);
     if (!k || !inOrg_(u.s, k)) return;
     const p = idn[k] || {};
-    m[k] = { id: k, nm: String(p['이름'] || '이름 없음'), birth: ymd_(p['생년월일']), sex: String(r['reg.sex'] || ''), stage: r['생활공간 단계'] || '', ses: n[k] || 0, post: post[k] || 0, ready: r['원자료'] ? 1 : 0 };
+    if (!(k in own)) own[k] = String(r['평가자'] || '');
+    const see = canName_(u.s, own[k]);
+    m[k] = { id: k, nm: see ? String(p['이름'] || '이름 없음') : '이름 비공개', age: age_(p['생년월일']), self: self[k] || 0, sex: String(r['reg.sex'] || ''), stage: r['생활공간 단계'] || '', ses: n[k] || 0, post: post[k] || 0, ready: r['원자료'] ? 1 : 0 };
   });
   log_(u.s.id, '대상자 목록 조회');
   return { ok: true, people: Object.keys(m).map(k => m[k]).reverse() };
@@ -105,12 +128,14 @@ function pre_(d) {
   if (u.err) return u.err;
   const id = String(d.id || '');
   if (!inOrg_(u.s, id)) return { ok: false, error: '담당 기관의 대상자가 아닙니다.' };
-  const r = rows_(SpreadsheetApp.getActiveSpreadsheet(), TABS.pre).filter(x => String(x['등록번호']) === id).pop();
+  const all = rows_(SpreadsheetApp.getActiveSpreadsheet(), TABS.pre).filter(x => String(x['등록번호']) === id);
+  const r = all[all.length - 1];
   if (!r) return { ok: false, error: '사전평가 기록이 없습니다.' };
   if (!r['원자료']) return { ok: false, error: '예전 방식으로 저장된 기록이라 불러올 수 없습니다.' };
   const p = rows_(idBook_(), '식별정보').filter(x => String(x['등록번호']) === id).pop() || {};
   const pre = JSON.parse(r['원자료']);
-  pre.reg = Object.assign({}, pre.reg, { id: id, nm: String(p['이름'] || ''), birth: ymd_(p['생년월일']) });
+  const see = canName_(u.s, String(all[0]['평가자'] || ''));
+  pre.reg = Object.assign({}, pre.reg, { id: id, nm: see ? String(p['이름'] || '') : '이름 비공개', age: age_(p['생년월일']) });
   log_(u.s.id, '사전평가 조회 ' + id);
   return { ok: true, pre: pre };
 }
@@ -127,6 +152,10 @@ function save_(d) {
     if (!tab) throw new Error('알 수 없는 구분: ' + d.mode);
     if (!d.id) throw new Error('등록번호 없음');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (d.mode === 'pre') {
+      const old = rows_(ss, TABS.pre).filter(r => String(r['등록번호']) === String(d.id))[0];
+      if (old && !canName_(u.s, String(old['평가자'] || ''))) throw new Error('다른 사람이 등록한 대상자입니다.');
+    }
     if (d.mode !== 'pre' && !rows_(ss, TABS.pre).some(r => String(r['등록번호']) === String(d.id))) throw new Error('사전평가 기록이 없는 대상자입니다.');
     const saved = [];
     const row = Object.assign({ '저장시각': d.ts, '등록번호': d.id }, { '평가자': u.s.id }, d.stage ? { '생활공간 단계': d.stage } : {}, d.row, { '화면별 소요시간(초)': d.times });
@@ -144,6 +173,78 @@ function save_(d) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- 이용자·보호자: 등록번호와 생년월일로 본인 것만 ---------- */
+function userLogin_(d) {
+  const id = String(d.id || '').trim(), b = String(d.birth || '').replace(/\D/g, '');
+  const cache = CacheService.getScriptCache(), fk = 'f_u_' + id, fails = +(cache.get(fk) || 0);
+  if (fails >= 5) return { ok: false, error: '5회 틀려 10분간 들어올 수 없습니다.' };
+  const p = rows_(idBook_(), '식별정보').filter(r => String(r['등록번호']) === id).pop();
+  if (!p || b.length !== 8 || ymd_(p['생년월일']).replace(/\D/g, '') !== b) {
+    cache.put(fk, String(fails + 1), 600);
+    return { ok: false, error: '등록번호 또는 생년월일이 맞지 않습니다.' };
+  }
+  cache.remove(fk);
+  const token = Utilities.getUuid();
+  cache.put('s_' + token, JSON.stringify({ id: id, role: '이용자·보호자' }), 60 * 60);
+  log_(id, '이용자·보호자 접속');
+  return Object.assign({ token: token }, userInfo_({ token: token }));
+}
+
+function userInfo_(d) {
+  const s = session_(d.token);
+  if (!s || s.role !== '이용자·보호자') return { ok: false, code: 'login', error: '다시 들어와 주세요.' };
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), mine = r => String(r['등록번호']) === s.id;
+  const p = rows_(idBook_(), '식별정보').filter(mine).pop() || {};
+  const a = rows_(ss, TABS.pre).filter(mine).pop() || {}, z = rows_(ss, TABS.post).filter(mine).pop(), r = rows_(ss, '결과').filter(mine).pop() || {};
+  const day = v => v instanceof Date ? ymd_(v) : String(v || '').slice(0, 10);
+  return { ok: true, id: s.id, nm: String(p['이름'] || ''), stage: +((z || a)['생활공간 단계']) || 0,
+    pre: { day: day(a['저장시각']), score: z ? r['사전 통합점수(공통영역)'] : a['통합기능점수'] },
+    post: z ? { day: day(z['저장시각']), score: r['사후 통합점수(공통영역)'] } : null,
+    self: rows_(ss, '자가응답').filter(mine).map(x => day(x['저장시각'])) };
+}
+
+function selfSave_(d) {
+  const s = session_(d.token);
+  if (!s || s.role !== '이용자·보호자') return { ok: false, code: 'login', error: '다시 들어와 주세요.' };
+  const v = d.row || {}, row = { '저장시각': new Date(), '등록번호': s.id };
+  ['응답자', '통증', '자가운동', '기분1', '기분2', '이동', '자기관리', '일상활동', '통증·불편', '불안·우울', '건강점수'].forEach(k => row[k] = String(v[k] === undefined ? '' : v[k]).slice(0, 20));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { append_(SpreadsheetApp.getActiveSpreadsheet(), '자가응답', row); } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* ---------- 계정 관리 (총괄관리자만) ---------- */
+function accounts_(d) {
+  const u = evalUser_(d);
+  if (u.err) return u.err;
+  if (u.s.role !== '총괄관리자') return { ok: false, error: '계정은 총괄 계정(admin)만 관리할 수 있습니다.' };
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('계정'), id = String(d.id || '').trim();
+  if (d.action === 'addacc') {
+    const nm = String(d.nm || '').trim().slice(0, 30), org = String(d.org || '').trim().toUpperCase();
+    if (!/^[a-z][a-z0-9_-]{2,19}$/.test(id)) return { ok: false, error: '아이디는 영문 소문자로 시작하는 3~20자로 정하세요.' };
+    if (!nm) return { ok: false, error: '이름을 적어 주세요.' };
+    if (!/^[A-Z]{2}\d{2}$/.test(org)) return { ok: false, error: '기관 코드는 영문 2자와 숫자 2자로 적어 주세요. 예: DG01' };
+    if (findAcc_(id)) return { ok: false, error: '이미 있는 아이디입니다.' };
+    const salt = Utilities.getUuid();
+    append_(SpreadsheetApp.getActiveSpreadsheet(), '계정', { '아이디': id, '이름': nm, '역할': '제공인력', '소속': org, '비밀번호해시': hash_(salt, '1234'), '솔트': salt, '상태': '사용' });
+    log_(u.s.id, '계정 추가 ' + id);
+  } else if (d.action !== 'accounts') {
+    const acc = findAcc_(id);
+    if (!acc) return { ok: false, error: '없는 아이디입니다.' };
+    if (d.action === 'resetpw') {
+      const salt = Utilities.getUuid();
+      setAcc_(acc, { '초기비밀번호': '', '솔트': salt, '비밀번호해시': hash_(salt, '1234') });
+      log_(u.s.id, '비밀번호 초기화 ' + id);
+    } else {
+      if (id === u.s.id) return { ok: false, error: '지금 쓰는 계정은 중지할 수 없습니다.' };
+      setAcc_(acc, { '상태': d.on ? '사용' : '중지' });
+      log_(u.s.id, (d.on ? '계정 사용 ' : '계정 중지 ') + id);
+    }
+  }
+  return { ok: true, accounts: rows_(SpreadsheetApp.getActiveSpreadsheet(), '계정').filter(r => r['아이디']).map(r => ({ id: String(r['아이디']), nm: String(r['이름']), group: GROUP[r['역할']] || '', role: String(r['역할']), org: String(r['소속']), on: r['상태'] === '사용' })) };
 }
 
 /* ---------- 로그인 ---------- */
@@ -165,7 +266,7 @@ function login_(d) {
   }
   cache.remove(fk);
   setAcc_(acc, { '최근로그인': new Date() });
-  const s = { id: id, nm: acc.v['이름'], role: acc.v['역할'], org: acc.v['소속'], mustChange: mustChange };
+  const s = { id: id, nm: acc.v['이름'], role: acc.v['역할'], org: acc.v['소속'], group: GROUP[acc.v['역할']] || '', mustChange: mustChange };
   const token = Utilities.getUuid();
   cache.put('s_' + token, JSON.stringify(s), SESSION_SEC);
   log_(id, '로그인');
@@ -178,6 +279,8 @@ function changePw_(d) {
   const pw = String(d.pw || '');
   if (pw.length < 4) return { ok: false, error: '비밀번호는 4자 이상으로 정하세요.' };
   const acc = findAcc_(s.id);
+  if (!acc) return { ok: false, error: '비밀번호를 바꿀 수 없는 계정입니다.' };
+  if (d.old !== undefined && hash_(acc.v['솔트'], String(d.old)) !== acc.v['비밀번호해시']) return { ok: false, error: '지금 비밀번호가 맞지 않습니다.' };
   const salt = Utilities.getUuid();
   setAcc_(acc, { '초기비밀번호': '', '솔트': salt, '비밀번호해시': hash_(salt, pw) });
   s.mustChange = false;
